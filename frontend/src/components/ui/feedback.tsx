@@ -14,7 +14,7 @@ export function ErrorMessage({ error }: { error: Error | null | undefined }) {
 /** Zone toujours présente : son contenu est annoncé dès qu'il change. */
 export function StatusMessage({ children }: { children?: ReactNode }) {
   return (
-    <div role="status">
+    <div role="status" className="contents">
       {children && (
         <p className="bg-good-tint text-good flex gap-2 rounded-md px-4 py-3 text-sm">
           <CircleCheck className="mt-0.5 size-4 shrink-0" aria-hidden />

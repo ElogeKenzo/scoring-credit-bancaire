@@ -10,9 +10,10 @@ const instant = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Africa/Douala",
 });
 
-export const formatNombre = (value: number) => nombre.format(value);
-export const formatXaf = (value: number) => `${nombre.format(value)} XAF`;
-export const formatPourcent = (value: number) => `${nombre.format(value)} %`;
+/** Espace insécable ordinaire : l'espace fine de fr-FR se voit mal à l'écran. */
+export const formatNombre = (value: number) => nombre.format(value).replace(/\u202f/g, "\u00a0");
+export const formatXaf = (value: number) => `${formatNombre(value)}\u00a0XAF`;
+export const formatPourcent = (value: number) => `${formatNombre(value)}\u00a0%`;
 export const formatInstant = (iso: string) => instant.format(new Date(iso)).replace(",", "");
 export const formatJour = (iso: string) => jour.format(new Date(iso));
 

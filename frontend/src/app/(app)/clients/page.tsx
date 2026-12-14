@@ -32,7 +32,10 @@ export default function ClientsPage() {
     mutationFn: (client: Client) =>
       api<Client>(`/clients/${client.id}/anonymiser`, { method: "POST" }),
     onSuccess: async () => {
-      await queries.invalidateQueries();
+      // Le nom apparaît aussi dans les demandes.
+      await Promise.all(
+        ["clients", "demandes"].map((key) => queries.invalidateQueries({ queryKey: [key] })),
+      );
       setErasing(null);
       setNotice("Client anonymisé.");
     },

@@ -16,6 +16,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --coverage",
     "e2e": "playwright test",
+    "captures": "playwright test --config playwright.captures.config.ts",
     "api:types": "openapi-typescript openapi.json -o src/lib/api-types.ts && prettier --write src/lib/api-types.ts openapi.json"
   },
   "dependencies": {

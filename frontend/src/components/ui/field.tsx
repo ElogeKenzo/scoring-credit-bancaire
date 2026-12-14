@@ -3,7 +3,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "bg-surface border-field aria-invalid:border-bad min-h-10 w-full rounded-md border px-3 py-2 aria-invalid:border-2 read-only:bg-page";
+  "bg-surface border-field aria-invalid:border-bad min-h-10 w-full rounded-md border px-3 py-2 aria-invalid:border-2";
 
 type Shared = { label: string; error?: string; hint?: string };
 
@@ -49,7 +49,7 @@ export function Input({
   const field = useField({ error, hint });
   return (
     <Frame id={field.id} label={label} error={error} hint={hint}>
-      <input {...field} className={cn(control, className)} {...props} />
+      <input {...field} className={cn(control, "read-only:bg-page", className)} {...props} />
     </Frame>
   );
 }

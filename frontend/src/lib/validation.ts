@@ -72,7 +72,8 @@ const credit = {
 
 const chargesCoherentes = {
   check: (v: { charges_mensuelles: number; revenu_mensuel: number }) =>
-    v.charges_mensuelles < v.revenu_mensuel,
+    // Forme négative : une saisie non numérique a déjà son propre message.
+    !(v.charges_mensuelles >= v.revenu_mensuel),
   options: {
     path: ["charges_mensuelles"],
     message: "Les charges doivent être inférieures au revenu mensuel.",
