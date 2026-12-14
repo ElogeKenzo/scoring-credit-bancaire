@@ -232,6 +232,7 @@ def test_result_too_small_to_store(api: Api, clients: dict[str, int]) -> None:
     for changes in (
         {"montant": 1, "duree_mois": 360, "taux_annuel": 0},
         {"montant": 2_000_000_000, "taux_annuel": 1e300},
+        {"montant": 2_000_000_001, "taux_annuel": 1e308},
     ):
         body = demande_body(D001, clients, reference=f"X{changes['montant']}", **changes)
         identifier = conseiller.post(f"{V1}/demandes", json=body).json()["id"]

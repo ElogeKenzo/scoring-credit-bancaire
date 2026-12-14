@@ -9,6 +9,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.errors import AppError, IntrouvableError
 from app.db import repositories as repo
 from app.db.models import Agence, Role
@@ -16,6 +17,7 @@ from app.db.session import get_sessionmaker
 from app.domain.regles import ReglesNonRespecteesError
 from app.services.auth import create_utilisateur
 from app.services.import_idm import import_file
+from app.services.migration_donnees import MigrationError, migrate_data
 
 MIN_PASSWORD_LENGTH = 12
 
@@ -61,6 +63,12 @@ def _importer_idm(session: Session, args: argparse.Namespace) -> None:
     print(f"Import terminé : {report.clients} clients, {report.demandes} demandes ajoutés.")
 
 
+def _migrer_donnees(_session: Session, args: argparse.Namespace) -> None:
+    for report in migrate_data(args.source, get_settings().database_url):
+        print(f"{report.table:<20}{report.lignes:>10}  {report.empreinte}")
+    print("Migration terminée : comptages et sommes de contrôle identiques.")
+
+
 def _openapi(_session: Session, args: argparse.Namespace) -> None:
     from app.main import create_app
 
@@ -91,6 +99,12 @@ def build_parser() -> argparse.ArgumentParser:
     idm.add_argument("--conseiller", help="e-mail du conseiller créateur des demandes")
     idm.set_defaults(run=_importer_idm)
 
+    migration = commands.add_parser(
+        "migrer-donnees", help="copie une base SQLite vers SCORING_DATABASE_URL (PostgreSQL)"
+    )
+    migration.add_argument("source", help="exemple : sqlite:///scoring.db")
+    migration.set_defaults(run=_migrer_donnees)
+
     openapi = commands.add_parser("openapi")
     openapi.add_argument("sortie", type=Path)
     openapi.set_defaults(run=_openapi)
@@ -102,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         with get_sessionmaker()() as session:
             args.run(session, args)
-    except (AppError, ReglesNonRespecteesError) as exc:
+    except (AppError, ReglesNonRespecteesError, MigrationError) as exc:
         print(f"Erreur : {exc}", file=sys.stderr)
         return 1
     return 0

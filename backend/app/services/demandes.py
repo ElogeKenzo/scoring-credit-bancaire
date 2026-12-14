@@ -150,7 +150,10 @@ def _active_parametre(session: Session) -> ParametreScoring:
 
 def _evaluate(data: ScoringInput, parametre: ParametreScoring) -> ScoringResult:
     """Même calcul pour la soumission et la simulation (F-12)."""
-    result = evaluate(data, to_parameters(parametre))
+    try:
+        result = evaluate(data, to_parameters(parametre))
+    except OverflowError as exc:  # taux si grand que la mensualité est infinie
+        raise regles.ReglesNonRespecteesError([HORS_BORNES]) from exc
     if result.mensualite < 1 or max(result.mensualite, result.taux_effort_pct) > regles.ENTIER_MAX:
         regles.check([HORS_BORNES])
     return result

@@ -43,7 +43,9 @@ def test_cr01_login_then_lock_after_five_failures(browser: TestClient, db: Sessi
     locked = login(browser)
     assert locked.status_code == 423
     assert locked.json()["code"] == "COMPTE_VERROUILLE"
-    user = db.scalars(select(Utilisateur).where(Utilisateur.role == "CONSEILLER")).first()
+    user = db.scalars(
+        select(Utilisateur).where(Utilisateur.email == "conseiller@example.com")
+    ).one()
     assert user
     assert user.verrouille_jusqua
     remaining = user.verrouille_jusqua - utcnow()

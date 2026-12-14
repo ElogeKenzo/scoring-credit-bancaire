@@ -17,8 +17,15 @@ BOOL = sa.Integer().with_variant(sa.Boolean(), "postgresql")
 REAL = sa.REAL().with_variant(sa.Double(), "postgresql")  # même précision que SQLite (D-08)
 
 
+def _is_sqlite() -> bool:
+    return op.get_bind().dialect.name == "sqlite"
+
+
 def _id() -> sa.Column:
-    return sa.Column("id", sa.Integer, sa.Identity(always=True), primary_key=True, nullable=True)
+    # Le schéma de référence n'écrit pas NOT NULL ; PostgreSQL refuse NULL sur une identité.
+    return sa.Column(
+        "id", sa.Integer, sa.Identity(always=True), primary_key=True, nullable=_is_sqlite()
+    )
 
 
 def _fk(name: str, target: str, *, nullable: bool = False) -> sa.Column:
@@ -46,9 +53,7 @@ def _bool(name: str, *, default: bool) -> sa.Column:
 
 def _actif_check() -> list[sa.CheckConstraint]:
     # Sans objet sur PostgreSQL, où la colonne est un vrai booléen.
-    if op.get_bind().dialect.name != "sqlite":
-        return []
-    return [sa.CheckConstraint("actif IN (0,1)")]
+    return [sa.CheckConstraint("actif IN (0,1)")] if _is_sqlite() else []
 
 
 def upgrade() -> None:
