@@ -1,0 +1,41 @@
+@import "tailwindcss";
+@import "@fontsource-variable/public-sans";
+
+@theme {
+  --font-sans: "Public Sans Variable", system-ui, sans-serif;
+  --color-page: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-ink: #16212e;
+  --color-muted: #55626f;
+  --color-line: #d5dbe1;
+  --color-field: #7a8794;
+  --color-primary: #174f86;
+  --color-primary-dark: #103a64;
+  --color-tint: #e8f0f8;
+  --color-good: #17663a;
+  --color-good-tint: #e6f3eb;
+  --color-warn: #7d4a00;
+  --color-warn-tint: #fdf1dc;
+  --color-bad: #a3211c;
+  --color-bad-tint: #fbeae9;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink text-base leading-normal;
+  }
+  :focus-visible {
+    @apply outline-primary outline-2 outline-offset-2;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

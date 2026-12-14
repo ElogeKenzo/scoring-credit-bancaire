@@ -1,0 +1,10 @@
+{
+  "mot_de_passe": "Essai-Local-2026!",
+  "comptes": [
+    { "email": "conseiller@example.com", "nom": "Awa Conseil", "role": "CONSEILLER" },
+    { "email": "analyste@example.com", "nom": "Paul Analyse", "role": "ANALYSTE" },
+    { "email": "responsable@example.com", "nom": "Rose Direction", "role": "RESPONSABLE" },
+    { "email": "admin@example.com", "nom": "Alain Technique", "role": "ADMIN" },
+    { "email": "auditeur@example.com", "nom": "Aude Contrôle", "role": "AUDITEUR" }
+  ]
+}
