@@ -1,0 +1,17 @@
+@startsalt
+{+
+  <b>Nouvelle demande de crédit</b>
+  --
+  {
+    Client | "C001 - Mballa Jean     " | [Rechercher]
+    Type | ^Consommation^
+    Montant (XAF) | "2 000 000   "
+    Durée (mois) | "24    "
+    Taux annuel (%) | "9.5   "
+  }
+  --
+  {
+    [Enregistrer en brouillon] | [Soumettre et évaluer]
+  }
+}
+@endsalt

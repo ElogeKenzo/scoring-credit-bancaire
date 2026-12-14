@@ -1,0 +1,89 @@
+// Modèle unique du projet : agence de crédit, montants en francs CFA (XAF).
+agence AG001 "Agence Centrale de Douala" {
+
+	client C001 "Mballa Jean" {
+		age 35
+		revenu 650000
+		charges 120000
+		incidents 0
+	}
+	client C002 "Nguemo Aline" {
+		age 28
+		revenu 420000
+		charges 150000
+		incidents 1
+	}
+	client C003 "Tchoua Paul" {
+		age 45
+		revenu 1200000
+		charges 300000
+		incidents 0
+	}
+	client C004 "Fotso Marie" {
+		age 52
+		revenu 300000
+		charges 180000
+		incidents 3
+	}
+	client C005 "Kamga Eric" {
+		age 23
+		revenu 250000
+		charges 40000
+		incidents 0
+	}
+	client C006 "Essomba Claire" {
+		age 41
+		revenu 900000
+		charges 500000
+		incidents 2
+	}
+
+	demande D001 pour C001 {
+		type consommation
+		montant 2000000
+		duree 24
+		taux 9.5
+	}
+	demande D002 pour C001 {
+		type auto
+		montant 8000000
+		duree 60
+		taux 8.0
+	}
+	demande D003 pour C002 {
+		type consommation
+		montant 1500000
+		duree 18
+		taux 10.0
+	}
+	demande D004 pour C003 {
+		type immobilier
+		montant 45000000
+		duree 240
+		taux 6.5
+	}
+	demande D005 pour C004 {
+		type consommation
+		montant 1000000
+		duree 12
+		taux 12.0
+	}
+	demande D006 pour C005 {
+		type auto
+		montant 3500000
+		duree 36
+		taux 7.5
+	}
+	demande D007 pour C006 {
+		type immobilier
+		montant 30000000
+		duree 180
+		taux 7.0
+	}
+	demande D008 pour C005 {
+		type consommation
+		montant 500000
+		duree 10
+		taux 0.0
+	}
+}

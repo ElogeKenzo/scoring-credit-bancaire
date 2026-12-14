@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.bat text eol=crlf
+# Fichiers protégés : aucune conversion
+docs/cdc/** -text
+idm/** -text

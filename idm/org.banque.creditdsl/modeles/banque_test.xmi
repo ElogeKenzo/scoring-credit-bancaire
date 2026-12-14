@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<banqueCredit:AgenceCredit xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:banqueCredit="http://enspd.cm/banquecredit" code="AG001" nom="Agence Centrale de Douala">
+  <clients identifiant="C001" nom="Mballa Jean" age="35" revenuMensuel="650000" chargesMensuelles="120000" incidentsPaiement="0"/>
+  <clients identifiant="C002" nom="Nguemo Aline" age="28" revenuMensuel="420000" chargesMensuelles="150000" incidentsPaiement="1"/>
+  <clients identifiant="C003" nom="Tchoua Paul" age="45" revenuMensuel="1200000" chargesMensuelles="300000" incidentsPaiement="0"/>
+  <clients identifiant="C004" nom="Fotso Marie" age="52" revenuMensuel="300000" chargesMensuelles="180000" incidentsPaiement="3"/>
+  <clients identifiant="C005" nom="Kamga Eric" age="23" revenuMensuel="250000" chargesMensuelles="40000" incidentsPaiement="0"/>
+  <clients identifiant="C006" nom="Essomba Claire" age="41" revenuMensuel="900000" chargesMensuelles="500000" incidentsPaiement="2"/>
+  <demandes reference="D001" client="//@clients.0" typeCredit="CONSOMMATION" montant="2000000" dureeMois="24" tauxAnnuel="9.5"/>
+  <demandes reference="D002" client="//@clients.0" typeCredit="AUTO" montant="8000000" dureeMois="60" tauxAnnuel="8.0"/>
+  <demandes reference="D003" client="//@clients.1" typeCredit="CONSOMMATION" montant="1500000" dureeMois="18" tauxAnnuel="10.0"/>
+  <demandes reference="D004" client="//@clients.2" typeCredit="IMMOBILIER" montant="45000000" dureeMois="240" tauxAnnuel="6.5"/>
+  <demandes reference="D005" client="//@clients.3" typeCredit="CONSOMMATION" montant="1000000" dureeMois="12" tauxAnnuel="12.0"/>
+  <demandes reference="D006" client="//@clients.4" typeCredit="AUTO" montant="3500000" dureeMois="36" tauxAnnuel="7.5"/>
+  <demandes reference="D007" client="//@clients.5" typeCredit="IMMOBILIER" montant="30000000" dureeMois="180" tauxAnnuel="7.0"/>
+  <demandes reference="D008" client="//@clients.4" typeCredit="CONSOMMATION" montant="500000" dureeMois="10" tauxAnnuel="0.0"/>
+</banqueCredit:AgenceCredit>

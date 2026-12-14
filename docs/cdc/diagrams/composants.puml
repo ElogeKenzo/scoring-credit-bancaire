@@ -1,0 +1,39 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+skinparam componentStyle rectangle
+actor "Utilisateur\n(navigateur)" as U
+package "Présentation" {
+  [Next.js / React\n(TypeScript)] as FE
+}
+package "API métier (FastAPI)" {
+  [Routeurs REST /api/v1] as API
+  [Authentification\net RBAC] as AUTH
+  [Services métier\n(clients, demandes)] as SVC
+  [Moteur de scoring\n(règles v1)] as MOT
+  [Module prédictif\n(scikit-learn, mode ombre)] as ML
+  [Audit et journalisation] as AUD
+  [Notifications] as NOT
+}
+package "Persistance" {
+  [SQLAlchemy 2 + Alembic] as ORM
+  database "SQLite (dev/test)\nPostgreSQL (prod)" as DB
+}
+cloud "SMTP" as SMTP
+U --> FE : HTTPS
+FE --> API : JSON / HTTPS
+API --> AUTH
+API --> SVC
+SVC --> MOT
+SVC --> ML
+SVC --> ORM
+SVC --> AUD
+SVC --> NOT
+AUD --> ORM
+MOT ..> ORM : paramètres versionnés
+ORM --> DB
+NOT --> SMTP
+@enduml

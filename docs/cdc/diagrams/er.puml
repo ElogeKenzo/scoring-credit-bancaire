@@ -1,0 +1,108 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+hide circle
+skinparam linetype ortho
+entity agence {
+  * id : INT <<PK>>
+  --
+  * code : VARCHAR UNIQUE
+  * nom : VARCHAR
+  ville : VARCHAR
+}
+entity utilisateur {
+  * id : INT <<PK>>
+  --
+  agence_id : INT <<FK>>
+  * email : VARCHAR UNIQUE
+  * role : VARCHAR
+  * mot_de_passe_hash : VARCHAR
+  * tentatives_echec : INT
+  * actif : BOOL
+}
+entity client {
+  * id : INT <<PK>>
+  --
+  * agence_id : INT <<FK>>
+  * identifiant : VARCHAR
+  * nom : VARCHAR
+  * date_naissance : DATE
+  * revenu_mensuel : INT
+  * charges_mensuelles : INT
+  * incidents_paiement : INT
+}
+entity demande_credit {
+  * id : INT <<PK>>
+  --
+  * agence_id : INT <<FK>>
+  * client_id : INT <<FK>>
+  * reference : VARCHAR
+  * type_credit : VARCHAR
+  * montant : INT
+  * duree_mois : INT
+  * taux_annuel : NUMERIC(5,2)
+  * statut : VARCHAR
+  * version : INT
+}
+entity evaluation {
+  * id : INT <<PK>>
+  --
+  * demande_id : INT <<FK>>
+  * parametre_id : INT <<FK>>
+  * score : INT
+  * ratio_endettement_pct : INT
+  * mensualite : INT
+  * taux_effort_pct : INT
+  * decision_auto : VARCHAR
+  * entrees : TEXT (JSON)
+  motifs : TEXT (JSON)
+  proba_defaut : NUMERIC
+}
+entity decision_manuelle {
+  * id : INT <<PK>>
+  --
+  * demande_id : INT <<FK>>
+  * analyste_id : INT <<FK>>
+  * decision : VARCHAR
+  * motif : TEXT
+}
+entity parametre_scoring {
+  * id : INT <<PK>>
+  --
+  * version : INT UNIQUE
+  * seuil_score_accept : INT
+  * seuil_score_etude : INT
+  * seuil_taux_effort : INT
+  * penalite_incident : INT
+  * actif : BOOL
+}
+entity historique_statut {
+  * id : INT <<PK>>
+  --
+  * demande_id : INT <<FK>>
+  * ancien_statut : VARCHAR
+  * nouveau_statut : VARCHAR
+  acteur_id : INT <<FK>>
+}
+entity journal_audit {
+  * id : INT <<PK>>
+  --
+  acteur_id : INT <<FK>>
+  * action : VARCHAR
+  * entite : VARCHAR
+  * horodatage : DATETIME
+}
+agence ||--o{ client
+agence ||--o{ demande_credit
+agence |o--o{ utilisateur
+client ||--o{ demande_credit
+demande_credit ||--|{ evaluation
+demande_credit ||--o{ decision_manuelle
+demande_credit ||--o{ historique_statut
+parametre_scoring ||--o{ evaluation
+utilisateur ||--o{ decision_manuelle
+utilisateur ||--o{ journal_audit
+@enduml

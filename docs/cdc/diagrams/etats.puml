@@ -1,0 +1,23 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+[*] --> BROUILLON : création
+BROUILLON --> SOUMISE : soumettre\n[contraintes OCL vérifiées]
+BROUILLON --> ANNULEE : annuler
+SOUMISE --> EVALUEE : scoring automatique
+EVALUEE --> APPROUVEE : décision ACCEPTEE
+EVALUEE --> EN_ETUDE : décision A_ETUDIER
+EVALUEE --> REJETEE : décision REFUSEE
+EN_ETUDE --> APPROUVEE : analyste approuve
+EN_ETUDE --> REJETEE : analyste rejette (motif)
+EN_ETUDE --> BROUILLON : retour au conseiller\n(pièces ou données à corriger)
+REJETEE --> EN_ETUDE : contestation motivée
+EVALUEE --> ANNULEE : annuler
+EN_ETUDE --> ANNULEE : annuler
+APPROUVEE --> [*]
+REJETEE --> [*]
+ANNULEE --> [*]
+@enduml

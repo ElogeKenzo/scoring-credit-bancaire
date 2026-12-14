@@ -1,0 +1,49 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+left to right direction
+skinparam packageStyle rectangle
+actor "Conseiller\nclientèle" as CO
+actor "Analyste\ncrédit" as AN
+actor "Responsable\nd'agence" as RE
+actor "Administrateur" as AD
+actor "Auditeur" as AU
+actor "Service SMTP" as SM
+rectangle "Application web de scoring de crédit" {
+  usecase "S'authentifier" as U0
+  usecase "Gérer les clients" as U1
+  usecase "Saisir une demande" as U2
+  usecase "Soumettre et évaluer\n(scoring)" as U3
+  usecase "Simuler un score" as U4
+  usecase "Consulter l'historique\nd'évaluation" as U5
+  usecase "Traiter un dossier\n« à étudier »" as U6
+  usecase "Contester un refus" as U7
+  usecase "Suivre le portefeuille\net exporter" as U8
+  usecase "Paramétrer les règles\nde scoring" as U9
+  usecase "Gérer les utilisateurs" as U10
+  usecase "Consulter le journal d'audit" as U11
+  usecase "Notifier par e-mail" as U12
+}
+CO --> U1
+CO --> U2
+CO --> U3
+CO --> U4
+CO --> U5
+CO --> U7
+AN --> U5
+AN --> U6
+RE --> U8
+RE --> U5
+RE --> U6
+AD --> U9
+AD --> U10
+AU --> U11
+AU --> U5
+U3 ..> U0 : <<include>>
+U6 ..> U12 : <<include>>
+U3 ..> U12 : <<include>>
+U12 --> SM
+@enduml

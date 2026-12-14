@@ -1,0 +1,21 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+skinparam rectangle {
+  BackgroundColor #F4F8FF
+  BorderColor #335
+}
+rectangle "banqueCredit.ecore\n+ 8 contraintes OCL" as A
+rectangle "banque_test.credit\n(DSL Xtext)" as B
+rectangle "Credit2Relationnel.atl\n(helpers de scoring)" as C
+rectangle "generateCredit.mtl\n(Acceleo)" as D
+rectangle "Application web\nschéma SQL, règles de scoring,\njeu de données de référence" as E
+A --> B : conforme à
+B --> C : banque_test.xmi
+C --> D : banque_relationnel.xmi
+D --> E : schema.sql, classes, règles
+A ..> E : validations (CHECK, Pydantic)
+@enduml

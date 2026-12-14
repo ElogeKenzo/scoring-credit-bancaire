@@ -1,0 +1,125 @@
+[comment encoding = UTF-8 /]
+[**
+ * Générateur Acceleo : modèle relationnel (banque_relationnel.xmi) -> code Java compilable + script SQL.
+ * - Le code généré va dans src-gen/ (package banque.credit.generated).
+ * - Le code manuel vit dans src/ (package banque.credit.manuel) et n'est jamais écrasé.
+ * - Chaque classe générée contient une zone protégée "methodes" qui survit à la régénération.
+ */]
+[module generateCredit('http://enspd.cm/relationnelcredit')]
+
+[comment Correspondance des types SQL vers Java et SQL /]
+[query public typeJava(c : Column) : String =
+	if c.typeSql.toString() = 'INTEGER' then 'int'
+	else if c.typeSql.toString() = 'REAL' then 'double' else 'String' endif endif /]
+
+[query public typeDdl(c : Column) : String =
+	if c.typeSql.toString() = 'VARCHAR' then 'VARCHAR(100)' else c.typeSql.toString() endif /]
+
+[query public nomClasse(t : Table) : String = t.nom.toLower().toUpperFirst() /]
+
+[comment Valeur littérale Java d'une cellule /]
+[template public valeurJava(ce : Cellule)]
+[if ce.colonne.typeSql.toString() = 'VARCHAR']"[ce.valeur.replaceAll('"', '\\\\"')/]"[else][ce.valeur/][/if]
+[/template]
+
+[template public valeurSql(ce : Cellule)]
+[if ce.colonne.typeSql.toString() = 'VARCHAR']'[ce.valeur.replaceAll('\'', '\'\'')/]'[else][ce.valeur/][/if]
+[/template]
+
+[template public genererSchema(s : Schema)]
+[comment @main /]
+[for (t : Table | s.tables)]
+[file ('banque/credit/generated/' + t.nomClasse() + '.java', false, 'UTF-8')]
+package banque.credit.generated;
+
+/**
+ * Classe générée par Acceleo (generateCredit.mtl) depuis la table [t.nom/].
+ * Ne pas modifier en dehors de la zone protégée.
+ */
+public final class [t.nomClasse()/] {
+[for (c : Column | t.colonnes)]
+    private final [c.typeJava()/] [c.nom/];
+[/for]
+
+    public [t.nomClasse()/]([for (c : Column | t.colonnes) separator(', ')][c.typeJava()/] [c.nom/][/for]) {
+[for (c : Column | t.colonnes)]
+        this.[c.nom/] = [c.nom/];
+[/for]
+    }
+[for (c : Column | t.colonnes)]
+
+    public [c.typeJava()/] get[c.nom.toUpperFirst()/]() {
+        return [c.nom/];
+    }
+[/for]
+
+    @Override
+    public String toString() {
+        return "[t.nomClasse()/]{" + [for (c : Column | t.colonnes) separator(' + ", " + ')]"[c.nom/]=" + [c.nom/][/for] + "}";
+    }
+
+    [protected ('methodes')]
+    // Ajouter ici les méthodes manuelles (zone protégée).
+    [/protected]
+}
+[/file]
+[/for]
+[file ('banque/credit/generated/BanqueDonnees.java', false, 'UTF-8')]
+package banque.credit.generated;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+/**
+ * Données du modèle relationnel (banque_relationnel.xmi), générées par Acceleo.
+ */
+public final class BanqueDonnees {
+    public static final String SCHEMA = "[s.nom/]";
+[for (t : Table | s.tables)]
+    private static final List<[t.nomClasse()/]> [t.nom/]S = new ArrayList<>();
+[/for]
+
+    static {
+[for (t : Table | s.tables)]
+[for (l : Ligne | t.lignes)]
+        [t.nom/]S.add(new [t.nomClasse()/]([for (ce : Cellule | l.cellules) separator(', ')][ce.valeurJava()/][/for]));
+[/for]
+[/for]
+    }
+
+    private BanqueDonnees() {
+    }
+[for (t : Table | s.tables)]
+
+    public static List<[t.nomClasse()/]> [t.nomClasse().toLowerFirst()/]s() {
+        return Collections.unmodifiableList([t.nom/]S);
+    }
+[/for]
+}
+[/file]
+[file ('sql/schema.sql', false, 'UTF-8')]
+-- Script SQL généré par Acceleo (generateCredit.mtl) - schéma : [s.nom/]
+
+[for (t : Table | s.tables)]
+CREATE TABLE [t.nom/] (
+[for (c : Column | t.colonnes)]
+    [c.nom/] [c.typeDdl()/] NOT NULL,
+[/for]
+[for (c : Column | t.colonnes->select(x | x.clePrimaire))]
+    PRIMARY KEY ([c.nom/])[if (t.colonnes->exists(x | not x.cible.oclIsUndefined()))],[/if]
+[/for]
+[for (c : Column | t.colonnes->select(x | not x.cible.oclIsUndefined()))]
+    FOREIGN KEY ([c.nom/]) REFERENCES [c.cible.nom/] ([c.cible.colonnes->select(x | x.clePrimaire)->first().nom/])
+[/for]
+);
+
+[/for]
+[for (t : Table | s.tables)]
+[for (l : Ligne | t.lignes)]
+INSERT INTO [t.nom/] ([for (c : Column | t.colonnes) separator(', ')][c.nom/][/for]) VALUES ([for (ce : Cellule | l.cellules) separator(', ')][ce.valeurSql()/][/for]);
+[/for]
+
+[/for]
+[/file]
+[/template]

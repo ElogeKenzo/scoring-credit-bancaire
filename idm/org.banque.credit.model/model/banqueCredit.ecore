@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ecore:EPackage xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="banqueCredit" nsURI="http://enspd.cm/banquecredit" nsPrefix="banqueCredit">
+  <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+    <details key="invocationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="settingDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+    <details key="validationDelegates" value="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot"/>
+  </eAnnotations>
+  <eClassifiers xsi:type="ecore:EEnum" name="TypeCredit">
+    <eLiterals name="CONSOMMATION" value="0"/>
+    <eLiterals name="IMMOBILIER" value="1"/>
+    <eLiterals name="AUTO" value="2"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="AgenceCredit">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="clientsUniques referencesUniques"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="clientsUniques" value="self.clients->isUnique(identifiant)"/>
+      <details key="referencesUniques" value="self.demandes->isUnique(reference)"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="code" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="nom" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="clients" upperBound="-1" eType="#//Client" containment="true" eOpposite="#//Client/agence"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="demandes" upperBound="-1" eType="#//DemandeCredit" containment="true" eOpposite="#//DemandeCredit/agence"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="Client">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="revenuPositif chargesCoherentes ageValide incidentsPositifs"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="revenuPositif" value="self.revenuMensuel > 0"/>
+      <details key="chargesCoherentes" value="self.chargesMensuelles >= 0 and self.chargesMensuelles &lt; self.revenuMensuel"/>
+      <details key="ageValide" value="self.age >= 18 and self.age &lt;= 75"/>
+      <details key="incidentsPositifs" value="self.incidentsPaiement >= 0"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="identifiant" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="nom" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="age" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="revenuMensuel" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="chargesMensuelles" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="incidentsPaiement" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="agence" lowerBound="1" eType="#//AgenceCredit" eOpposite="#//AgenceCredit/clients"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="demandes" upperBound="-1" eType="#//DemandeCredit" transient="true" eOpposite="#//DemandeCredit/client"/>
+  </eClassifiers>
+  <eClassifiers xsi:type="ecore:EClass" name="DemandeCredit">
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore">
+      <details key="constraints" value="demandeValide clientMemeAgence"/>
+    </eAnnotations>
+    <eAnnotations source="http://www.eclipse.org/emf/2002/Ecore/OCL/Pivot">
+      <details key="demandeValide" value="self.montant > 0 and self.dureeMois > 0 and self.dureeMois &lt;= 360 and self.tauxAnnuel >= 0.0"/>
+      <details key="clientMemeAgence" value="self.client.agence = self.agence"/>
+    </eAnnotations>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="reference" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="typeCredit" lowerBound="1" eType="#//TypeCredit"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="montant" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="dureeMois" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+    <eStructuralFeatures xsi:type="ecore:EAttribute" name="tauxAnnuel" lowerBound="1" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="client" lowerBound="1" eType="#//Client" eOpposite="#//Client/demandes"/>
+    <eStructuralFeatures xsi:type="ecore:EReference" name="agence" lowerBound="1" eType="#//AgenceCredit" eOpposite="#//AgenceCredit/demandes"/>
+  </eClassifiers>
+</ecore:EPackage>

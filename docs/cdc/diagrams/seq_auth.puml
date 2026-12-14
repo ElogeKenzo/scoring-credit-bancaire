@@ -1,0 +1,25 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+actor Utilisateur
+participant "Next.js" as FE
+participant "API FastAPI" as API
+database "BD" as DB
+Utilisateur -> FE : e-mail + mot de passe
+FE -> API : POST /api/v1/auth/login
+API -> DB : lire utilisateur (requête paramétrée)
+alt compte verrouillé
+  API --> FE : 423 compte verrouillé
+else identifiants valides
+  API -> API : vérifier Argon2id
+  API -> DB : remettre tentatives à 0 + audit LOGIN_OK
+  API --> FE : 200 + cookies httpOnly (accès 15 min, refresh 7 j)
+else identifiants invalides
+  API -> DB : tentatives + 1 (verrou à 5) + audit LOGIN_KO
+  API --> FE : 401
+end
+FE --> Utilisateur : tableau de bord selon le rôle
+@enduml

@@ -1,0 +1,32 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+node "Poste développeur" as DEV {
+  artifact "Docker Compose local\n(API + web + SQLite)" as D1
+}
+node "GitHub" as GH {
+  artifact "Dépôt + Actions (CI/CD)" as CI
+  artifact "Registre d'images" as REG
+}
+node "Serveur de production (VPS)" as PROD {
+  node "Caddy / Nginx\n(TLS 1.2+, HSTS)" as RP
+  node "Conteneur web\nNext.js" as C1
+  node "Conteneur API\nFastAPI (uvicorn)" as C2
+  database "PostgreSQL" as PG
+  node "Prometheus\nGrafana" as MON
+  node "Sauvegardes\npg_dump chiffré" as BK
+}
+cloud "Stockage externe\nde sauvegarde" as OFF
+D1 --> CI : git push / pull request
+CI --> REG : build + scan Trivy
+REG --> PROD : déploiement validé (main)
+RP --> C1
+RP --> C2
+C2 --> PG
+MON ..> C2 : métriques
+BK --> PG
+BK --> OFF : copie quotidienne
+@enduml

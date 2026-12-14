@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<relationnelCredit:Schema xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:relationnelCredit="http://enspd.cm/relationnelcredit" nom="Agence Centrale de Douala">
+  <tables nom="CLIENT">
+    <colonnes nom="id" typeSql="INTEGER" clePrimaire="true"/>
+    <colonnes nom="identifiant" typeSql="VARCHAR"/>
+    <colonnes nom="nom" typeSql="VARCHAR"/>
+    <colonnes nom="age" typeSql="INTEGER"/>
+    <colonnes nom="revenu" typeSql="INTEGER"/>
+    <colonnes nom="charges" typeSql="INTEGER"/>
+    <colonnes nom="incidents" typeSql="INTEGER"/>
+    <colonnes nom="ratioEndettement" typeSql="INTEGER"/>
+    <colonnes nom="score" typeSql="INTEGER"/>
+    <lignes>
+      <cellules valeur="1" colonne="//@tables.0/@colonnes.0"/>
+      <cellules valeur="C001" colonne="//@tables.0/@colonnes.1"/>
+      <cellules valeur="Mballa Jean" colonne="//@tables.0/@colonnes.2"/>
+      <cellules valeur="35" colonne="//@tables.0/@colonnes.3"/>
+      <cellules valeur="650000" colonne="//@tables.0/@colonnes.4"/>
+      <cellules valeur="120000" colonne="//@tables.0/@colonnes.5"/>
+      <cellules valeur="0" colonne="//@tables.0/@colonnes.6"/>
+      <cellules valeur="18" colonne="//@tables.0/@colonnes.7"/>
+      <cellules valeur="82" colonne="//@tables.0/@colonnes.8"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="2" colonne="//@tables.0/@colonnes.0"/>
+      <cellules valeur="C002" colonne="//@tables.0/@colonnes.1"/>
+      <cellules valeur="Nguemo Aline" colonne="//@tables.0/@colonnes.2"/>
+      <cellules valeur="28" colonne="//@tables.0/@colonnes.3"/>
+      <cellules valeur="420000" colonne="//@tables.0/@colonnes.4"/>
+      <cellules valeur="150000" colonne="//@tables.0/@colonnes.5"/>
+      <cellules valeur="1" colonne="//@tables.0/@colonnes.6"/>
+      <cellules valeur="36" colonne="//@tables.0/@colonnes.7"/>
+      <cellules valeur="54" colonne="//@tables.0/@colonnes.8"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="3" colonne="//@tables.0/@colonnes.0"/>
+      <cellules valeur="C003" colonne="//@tables.0/@colonnes.1"/>
+      <cellules valeur="Tchoua Paul" colonne="//@tables.0/@colonnes.2"/>
+      <cellules valeur="45" colonne="//@tables.0/@colonnes.3"/>
+      <cellules valeur="1200000" colonne="//@tables.0/@colonnes.4"/>
+      <cellules valeur="300000" colonne="//@tables.0/@colonnes.5"/>
+      <cellules valeur="0" colonne="//@tables.0/@colonnes.6"/>
+      <cellules valeur="25" colonne="//@tables.0/@colonnes.7"/>
+      <cellules valeur="75" colonne="//@tables.0/@colonnes.8"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="4" colonne="//@tables.0/@colonnes.0"/>
+      <cellules valeur="C004" colonne="//@tables.0/@colonnes.1"/>
+      <cellules valeur="Fotso Marie" colonne="//@tables.0/@colonnes.2"/>
+      <cellules valeur="52" colonne="//@tables.0/@colonnes.3"/>
+      <cellules valeur="300000" colonne="//@tables.0/@colonnes.4"/>
+      <cellules valeur="180000" colonne="//@tables.0/@colonnes.5"/>
+      <cellules valeur="3" colonne="//@tables.0/@colonnes.6"/>
+      <cellules valeur="60" colonne="//@tables.0/@colonnes.7"/>
+      <cellules valeur="10" colonne="//@tables.0/@colonnes.8"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="5" colonne="//@tables.0/@colonnes.0"/>
+      <cellules valeur="C005" colonne="//@tables.0/@colonnes.1"/>
+      <cellules valeur="Kamga Eric" colonne="//@tables.0/@colonnes.2"/>
+      <cellules valeur="23" colonne="//@tables.0/@colonnes.3"/>
+      <cellules valeur="250000" colonne="//@tables.0/@colonnes.4"/>
+      <cellules valeur="40000" colonne="//@tables.0/@colonnes.5"/>
+      <cellules valeur="0" colonne="//@tables.0/@colonnes.6"/>
+      <cellules valeur="16" colonne="//@tables.0/@colonnes.7"/>
+      <cellules valeur="84" colonne="//@tables.0/@colonnes.8"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="6" colonne="//@tables.0/@colonnes.0"/>
+      <cellules valeur="C006" colonne="//@tables.0/@colonnes.1"/>
+      <cellules valeur="Essomba Claire" colonne="//@tables.0/@colonnes.2"/>
+      <cellules valeur="41" colonne="//@tables.0/@colonnes.3"/>
+      <cellules valeur="900000" colonne="//@tables.0/@colonnes.4"/>
+      <cellules valeur="500000" colonne="//@tables.0/@colonnes.5"/>
+      <cellules valeur="2" colonne="//@tables.0/@colonnes.6"/>
+      <cellules valeur="56" colonne="//@tables.0/@colonnes.7"/>
+      <cellules valeur="24" colonne="//@tables.0/@colonnes.8"/>
+    </lignes>
+  </tables>
+  <tables nom="DEMANDE">
+    <colonnes nom="id" typeSql="INTEGER" clePrimaire="true"/>
+    <colonnes nom="reference" typeSql="VARCHAR"/>
+    <colonnes nom="clientId" typeSql="INTEGER" cible="//@tables.0"/>
+    <colonnes nom="typeCredit" typeSql="VARCHAR"/>
+    <colonnes nom="montant" typeSql="INTEGER"/>
+    <colonnes nom="duree" typeSql="INTEGER"/>
+    <colonnes nom="taux" typeSql="REAL"/>
+    <colonnes nom="mensualite" typeSql="INTEGER"/>
+    <colonnes nom="tauxEffort" typeSql="INTEGER"/>
+    <colonnes nom="decision" typeSql="VARCHAR"/>
+    <lignes>
+      <cellules valeur="1" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D001" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="1" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="CONSOMMATION" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="2000000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="24" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="9.5" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="91829" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="33" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="ACCEPTEE" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="2" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D002" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="1" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="AUTO" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="8000000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="60" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="8.0" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="162211" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="43" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="A_ETUDIER" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="3" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D003" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="2" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="CONSOMMATION" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="1500000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="18" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="10.0" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="90086" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="57" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="A_ETUDIER" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="4" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D004" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="3" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="IMMOBILIER" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="45000000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="240" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="6.5" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="335508" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="53" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="A_ETUDIER" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="5" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D005" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="4" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="CONSOMMATION" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="1000000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="12" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="12.0" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="88849" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="90" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="REFUSEE" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="6" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D006" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="5" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="AUTO" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="3500000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="36" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="7.5" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="108872" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="60" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="A_ETUDIER" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="7" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D007" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="6" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="IMMOBILIER" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="30000000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="180" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="7.0" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="269648" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="86" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="REFUSEE" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+    <lignes>
+      <cellules valeur="8" colonne="//@tables.1/@colonnes.0"/>
+      <cellules valeur="D008" colonne="//@tables.1/@colonnes.1"/>
+      <cellules valeur="5" colonne="//@tables.1/@colonnes.2"/>
+      <cellules valeur="CONSOMMATION" colonne="//@tables.1/@colonnes.3"/>
+      <cellules valeur="500000" colonne="//@tables.1/@colonnes.4"/>
+      <cellules valeur="10" colonne="//@tables.1/@colonnes.5"/>
+      <cellules valeur="0.0" colonne="//@tables.1/@colonnes.6"/>
+      <cellules valeur="50000" colonne="//@tables.1/@colonnes.7"/>
+      <cellules valeur="36" colonne="//@tables.1/@colonnes.8"/>
+      <cellules valeur="ACCEPTEE" colonne="//@tables.1/@colonnes.9"/>
+    </lignes>
+  </tables>
+</relationnelCredit:Schema>

@@ -1,0 +1,34 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+start
+:Le conseiller saisit ou met à jour le client;
+:Le conseiller saisit la demande (type, montant, durée, taux);
+if (Contraintes de validité respectées ?) then (non)
+  :Afficher les erreurs de validation;
+  stop
+else (oui)
+endif
+:Soumettre la demande (statut SOUMISE);
+:Calculer ratio d'endettement et score;
+:Calculer mensualité et taux d'effort;
+if (score ≥ 60 et taux d'effort ≤ 40 %) then (oui)
+  :Décision ACCEPTEE → APPROUVEE;
+elseif (score ≥ 40) then (oui)
+  :Décision A_ETUDIER → EN_ETUDE;
+  :Analyste examine le dossier;
+  if (Analyste approuve ?) then (oui)
+    :APPROUVEE;
+  else (non)
+    :REJETEE (motif obligatoire);
+  endif
+else (non)
+  :Décision REFUSEE → REJETEE;
+endif
+:Enregistrer l'évaluation (historique immuable);
+:Journaliser l'action et notifier par e-mail;
+stop
+@enduml

@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+actor Conseiller
+participant "Next.js" as FE
+participant "API" as API
+participant "Service demande" as SVC
+participant "Moteur de scoring" as MOT
+database "BD" as DB
+participant "SMTP" as SM
+Conseiller -> FE : saisir la demande
+FE -> API : POST /api/v1/demandes
+API -> SVC : valider (règles OCL) et créer BROUILLON
+SVC -> DB : INSERT demande_credit
+API --> FE : 201
+Conseiller -> FE : soumettre
+FE -> API : POST /demandes/{id}/soumettre
+API -> SVC : statut SOUMISE
+SVC -> MOT : évaluer(client, demande, paramètres actifs)
+MOT --> SVC : ratio, score, mensualité,\ntaux d'effort, décision, motifs
+SVC -> DB : INSERT evaluation (immuable)\n+ historique_statut + journal_audit
+SVC -> SM : notification (si EN_ETUDE ou REJETEE)
+API --> FE : 200 résultat de l'évaluation
+FE --> Conseiller : décision + motifs explicables
+@enduml

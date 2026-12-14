@@ -1,0 +1,17 @@
+@startsalt
+{+
+  <b>Résultat d'évaluation - Demande D001</b>
+  --
+  {
+    Score de crédit | <b>82 / 100</b>
+    Ratio d'endettement | 18 %
+    Mensualité estimée | 91 829 XAF
+    Taux d'effort après octroi | 33 %
+    Décision automatique | <b>ACCEPTEE</b>
+  }
+  --
+  { Motifs : | score ≥ 60 | taux d'effort ≤ 40 % }
+  --
+  { [Historique] | [Imprimer la fiche] | [Retour au portefeuille] }
+}
+@endsalt

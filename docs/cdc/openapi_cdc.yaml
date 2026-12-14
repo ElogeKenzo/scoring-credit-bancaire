@@ -1,0 +1,174 @@
+openapi: 3.0.3
+info:
+  title: API Scoring de crédit bancaire
+  version: 1.0.0
+  description: Extrait contractuel de l'API REST (FastAPI). Montants en XAF (entiers).
+servers:
+  - url: https://scoring.example.cm/api/v1
+security:
+  - cookieAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Connexion
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Login' }
+      responses:
+        '200': { description: Connecté (cookies httpOnly positionnés) }
+        '401': { $ref: '#/components/responses/Erreur' }
+        '423': { $ref: '#/components/responses/Erreur' }
+  /clients:
+    get:
+      summary: Lister les clients de l'agence
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: size, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+        - { name: q, in: query, schema: { type: string } }
+      responses:
+        '200': { description: Page de clients }
+        '403': { $ref: '#/components/responses/Erreur' }
+    post:
+      summary: Créer un client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClientCreation' }
+      responses:
+        '201': { description: Client créé }
+        '409': { $ref: '#/components/responses/Erreur' }
+        '422': { $ref: '#/components/responses/Erreur' }
+  /demandes:
+    post:
+      summary: Créer une demande (BROUILLON)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DemandeCreation' }
+      responses:
+        '201': { description: Demande créée }
+        '422': { $ref: '#/components/responses/Erreur' }
+  /demandes/{id}:
+    get:
+      summary: Consulter une demande
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Demande }
+        '404': { $ref: '#/components/responses/Erreur' }
+  /demandes/{id}/soumettre:
+    post:
+      summary: Soumettre et évaluer (scoring) - idempotent par version de demande
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200':
+          description: Évaluation produite
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evaluation' }
+        '409': { $ref: '#/components/responses/Erreur' }
+        '422': { $ref: '#/components/responses/Erreur' }
+  /demandes/{id}/evaluations:
+    get:
+      summary: Historique d'évaluation
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      responses:
+        '200': { description: Liste chronologique des évaluations }
+  /demandes/{id}/decision:
+    post:
+      summary: Décision manuelle (analyste)
+      parameters: [ { $ref: '#/components/parameters/Id' } ]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionManuelle' }
+      responses:
+        '200': { description: Statut mis à jour }
+        '403': { $ref: '#/components/responses/Erreur' }
+        '409': { $ref: '#/components/responses/Erreur' }
+  /simulations:
+    post:
+      summary: Simuler un score sans rien enregistrer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Simulation' }
+      responses:
+        '200':
+          description: Résultat de simulation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Evaluation' }
+        '422': { $ref: '#/components/responses/Erreur' }
+components:
+  securitySchemes:
+    cookieAuth: { type: apiKey, in: cookie, name: access_token }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer } }
+  responses:
+    Erreur:
+      description: Erreur normalisée
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Erreur' }
+  schemas:
+    Login:
+      type: object
+      required: [email, mot_de_passe]
+      properties: { email: { type: string, format: email }, mot_de_passe: { type: string } }
+    ClientCreation:
+      type: object
+      required: [identifiant, nom, date_naissance, revenu_mensuel, charges_mensuelles]
+      properties:
+        identifiant: { type: string, maxLength: 20 }
+        nom: { type: string }
+        date_naissance: { type: string, format: date }
+        revenu_mensuel: { type: integer, minimum: 1 }
+        charges_mensuelles: { type: integer, minimum: 0 }
+        incidents_paiement: { type: integer, minimum: 0, default: 0 }
+    DemandeCreation:
+      type: object
+      required: [client_id, reference, type_credit, montant, duree_mois, taux_annuel]
+      properties:
+        client_id: { type: integer }
+        reference: { type: string }
+        type_credit: { type: string, enum: [CONSOMMATION, IMMOBILIER, AUTO] }
+        montant: { type: integer, minimum: 1 }
+        duree_mois: { type: integer, minimum: 1, maximum: 360 }
+        taux_annuel: { type: number, minimum: 0 }
+    Simulation:
+      type: object
+      required: [revenu_mensuel, charges_mensuelles, incidents_paiement, montant, duree_mois, taux_annuel]
+      properties:
+        revenu_mensuel: { type: integer, minimum: 1 }
+        charges_mensuelles: { type: integer, minimum: 0 }
+        incidents_paiement: { type: integer, minimum: 0 }
+        montant: { type: integer, minimum: 1 }
+        duree_mois: { type: integer, minimum: 1, maximum: 360 }
+        taux_annuel: { type: number, minimum: 0 }
+    Evaluation:
+      type: object
+      properties:
+        version_regles: { type: integer }
+        ratio_endettement_pct: { type: integer }
+        score: { type: integer, minimum: 0, maximum: 100 }
+        mensualite: { type: integer }
+        taux_effort_pct: { type: integer }
+        decision_auto: { type: string, enum: [ACCEPTEE, A_ETUDIER, REFUSEE] }
+        motifs: { type: array, items: { type: string } }
+    DecisionManuelle:
+      type: object
+      required: [decision, motif]
+      properties:
+        decision: { type: string, enum: [APPROUVEE, REJETEE, RETOURNEE] }
+        motif: { type: string, minLength: 5 }
+    Erreur:
+      type: object
+      required: [code, message]
+      properties: { code: { type: string }, message: { type: string }, details: { type: array, items: { type: object } } }

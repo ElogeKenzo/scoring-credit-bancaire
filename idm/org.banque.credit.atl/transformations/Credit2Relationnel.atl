@@ -1,0 +1,135 @@
+-- @path banqueCredit=/org.banque.credit.model/model/banqueCredit.ecore
+-- @path relationnelCredit=/org.banque.credit.atl/metamodels/relationnelCredit.ecore
+--
+-- Transformation PIM -> PSM : modèle métier de crédit -> modèle relationnel (tables, colonnes, lignes).
+-- Le scoring (ratio d'endettement, score, mensualité, décision) est calculé par des helpers.
+module Credit2Relationnel;
+create OUT : relationnelCredit from IN : banqueCredit;
+
+---------------------------------------------------------------- HELPERS
+
+-- Rang (1..n) du client dans son agence : sert de clé primaire.
+helper context banqueCredit!Client def : numero : Integer =
+	self.agence.clients->indexOf(self);
+
+-- Ratio d'endettement en pourcentage (charges / revenu).
+helper context banqueCredit!Client def : ratioEndettement : Integer =
+	(100 * self.chargesMensuelles / self.revenuMensuel).round();
+
+-- Score de crédit sur 100 : on retranche le ratio d'endettement et 10 points par incident de paiement.
+helper context banqueCredit!Client def : scoreCredit : Integer =
+	(100 - self.ratioEndettement - 10 * self.incidentsPaiement).max(0);
+
+-- Rang (1..n) de la demande dans son agence.
+helper context banqueCredit!DemandeCredit def : numero : Integer =
+	self.agence.demandes->indexOf(self);
+
+-- Mensualité d'un prêt à annuités constantes : M = P.r.(1+r)^n / ((1+r)^n - 1), r = taux mensuel.
+helper context banqueCredit!DemandeCredit def : mensualite : Integer =
+	let r : Real = self.tauxAnnuel / 1200 in
+	if r = 0 then
+		(self.montant / self.dureeMois).round()
+	else
+		let facteur : Real = Sequence{1..self.dureeMois}->iterate(i; acc : Real = 1.0 | acc * (1 + r)) in
+		(self.montant * r * facteur / (facteur - 1)).round()
+	endif;
+
+-- Taux d'effort après octroi : (charges actuelles + nouvelle mensualité) / revenu, en pourcentage.
+helper context banqueCredit!DemandeCredit def : tauxEffort : Integer =
+	(100 * (self.client.chargesMensuelles + self.mensualite) / self.client.revenuMensuel).round();
+
+-- Décision automatique de scoring.
+helper context banqueCredit!DemandeCredit def : decision : String =
+	if self.client.scoreCredit >= 60 and self.tauxEffort <= 40 then
+		'ACCEPTEE'
+	else
+		if self.client.scoreCredit >= 40 then 'A_ETUDIER' else 'REFUSEE' endif
+	endif;
+
+---------------------------------------------------------------- RÈGLES
+
+-- Règle appelée : fabrique une cellule (valeur affectée à une colonne).
+rule Cellule(col : relationnelCredit!Column, val : String) {
+	to c : relationnelCredit!Cellule (
+		colonne <- col,
+		valeur <- val
+	)
+	do {
+		c;
+	}
+}
+
+-- L'agence devient un schéma de deux tables (CLIENT, DEMANDE) dont on décrit les colonnes.
+rule Agence2Schema {
+	from a : banqueCredit!AgenceCredit
+	to s : relationnelCredit!Schema (
+		nom <- a.nom,
+		tables <- Sequence{tClient, tDemande}
+	),
+	tClient : relationnelCredit!Table (
+		nom <- 'CLIENT',
+		colonnes <- Sequence{cc1, cc2, cc3, cc4, cc5, cc6, cc7, cc8, cc9},
+		lignes <- a.clients
+	),
+	tDemande : relationnelCredit!Table (
+		nom <- 'DEMANDE',
+		colonnes <- Sequence{cd1, cd2, cd3, cd4, cd5, cd6, cd7, cd8, cd9, cd10},
+		lignes <- a.demandes
+	),
+	cc1 : relationnelCredit!Column (nom <- 'id', typeSql <- #INTEGER, clePrimaire <- true),
+	cc2 : relationnelCredit!Column (nom <- 'identifiant', typeSql <- #VARCHAR),
+	cc3 : relationnelCredit!Column (nom <- 'nom', typeSql <- #VARCHAR),
+	cc4 : relationnelCredit!Column (nom <- 'age', typeSql <- #INTEGER),
+	cc5 : relationnelCredit!Column (nom <- 'revenu', typeSql <- #INTEGER),
+	cc6 : relationnelCredit!Column (nom <- 'charges', typeSql <- #INTEGER),
+	cc7 : relationnelCredit!Column (nom <- 'incidents', typeSql <- #INTEGER),
+	cc8 : relationnelCredit!Column (nom <- 'ratioEndettement', typeSql <- #INTEGER),
+	cc9 : relationnelCredit!Column (nom <- 'score', typeSql <- #INTEGER),
+	cd1 : relationnelCredit!Column (nom <- 'id', typeSql <- #INTEGER, clePrimaire <- true),
+	cd2 : relationnelCredit!Column (nom <- 'reference', typeSql <- #VARCHAR),
+	cd3 : relationnelCredit!Column (nom <- 'clientId', typeSql <- #INTEGER, cible <- tClient),
+	cd4 : relationnelCredit!Column (nom <- 'typeCredit', typeSql <- #VARCHAR),
+	cd5 : relationnelCredit!Column (nom <- 'montant', typeSql <- #INTEGER),
+	cd6 : relationnelCredit!Column (nom <- 'duree', typeSql <- #INTEGER),
+	cd7 : relationnelCredit!Column (nom <- 'taux', typeSql <- #REAL),
+	cd8 : relationnelCredit!Column (nom <- 'mensualite', typeSql <- #INTEGER),
+	cd9 : relationnelCredit!Column (nom <- 'tauxEffort', typeSql <- #INTEGER),
+	cd10 : relationnelCredit!Column (nom <- 'decision', typeSql <- #VARCHAR)
+}
+
+-- Un client devient une ligne de la table CLIENT.
+rule Client2Ligne {
+	from c : banqueCredit!Client
+	to l : relationnelCredit!Ligne (
+		cellules <- Sequence{
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc1'), c.numero.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc2'), c.identifiant),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc3'), c.nom),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc4'), c.age.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc5'), c.revenuMensuel.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc6'), c.chargesMensuelles.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc7'), c.incidentsPaiement.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc8'), c.ratioEndettement.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(c.agence, 'cc9'), c.scoreCredit.toString())
+		}
+	)
+}
+
+-- Une demande devient une ligne de la table DEMANDE, avec le résultat du scoring.
+rule Demande2Ligne {
+	from d : banqueCredit!DemandeCredit
+	to l : relationnelCredit!Ligne (
+		cellules <- Sequence{
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd1'), d.numero.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd2'), d.reference),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd3'), d.client.numero.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd4'), d.typeCredit.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd5'), d.montant.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd6'), d.dureeMois.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd7'), d.tauxAnnuel.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd8'), d.mensualite.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd9'), d.tauxEffort.toString()),
+			thisModule.Cellule(thisModule.resolveTemp(d.agence, 'cd10'), d.decision)
+		}
+	)
+}

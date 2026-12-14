@@ -1,0 +1,23 @@
+# Écarts et questions
+
+## Questions ouvertes (classe C : non tranchées)
+
+| N° | Section | Problème | Options | Effet en attendant |
+|---|---|---|---|---|
+| Q-01 | 2.2 (F-11), 3.5, 3.7 | La contestation exige un motif, mais aucune colonne ne peut le recevoir. Un texte libre dans `journal_audit` violerait la règle « sans donnée personnelle ». | a) ajouter une colonne au schéma ; b) accepter le motif dans le journal ; c) ne pas le conserver | Motif exigé et validé, **mais non conservé** : l'analyste ne le voit pas. Le journal note seulement sa longueur. |
+| Q-02 | 3.4 (figure 7), 3.6 | Le diagramme d'états prévoit « annuler », mais ni exigence, ni endpoint, ni rôle autorisé. | a) ajouter un endpoint `annuler` ; b) laisser l'état sans accès | Transitions présentes et testées dans le domaine, **inaccessibles** depuis l'API et l'interface. |
+| Q-03 | 2.2 (F-24), Annexe I | La maquette 2 montre « Imprimer la fiche », qui relève de F-24 (`Could`). | a) réaliser F-24 ; b) laisser sans bouton | Bouton absent. |
+
+## Écarts d'environnement
+
+| N° | Constat | Conséquence | Ce qu'il faut |
+|---|---|---|---|
+| E-01 | Docker absent du poste | `docker compose up`, la construction des images, Trivy et OWASP ZAP ne peuvent pas être exécutés ici | Docker Desktop |
+| E-02 | Ni dépôt distant ni outil `gh` | Pipeline GitHub Actions écrit mais jamais exécuté ; pas de *pull request* ni de protection de `main` ; fusions locales `--no-ff` | Dépôt GitHub privé |
+| E-03 | Node.js 20 sur le poste, 22 LTS attendu | Vérifications locales sous Node 20, CI et images en Node 22 | Node.js 22 |
+| E-04 | Python 3.12 absent | Installé par `uv`, sans toucher au Python du système | Rien |
+| E-05 | PostgreSQL absent | Suite jouée sur des binaires PostgreSQL 17 portables, pas sur le conteneur de service | Docker pour l'équivalent exact |
+
+## Point connu
+
+La bêta est décrite de deux façons (sections 4 et 5) : voir D-01.

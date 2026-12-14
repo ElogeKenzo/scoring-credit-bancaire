@@ -1,0 +1,98 @@
+@startuml
+skinparam dpi 160
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #333333
+skinparam backgroundColor white
+skinparam classAttributeIconSize 0
+enum TypeCredit {
+  CONSOMMATION
+  IMMOBILIER
+  AUTO
+}
+enum StatutDemande {
+  BROUILLON
+  SOUMISE
+  EVALUEE
+  EN_ETUDE
+  APPROUVEE
+  REJETEE
+  ANNULEE
+}
+enum DecisionAuto {
+  ACCEPTEE
+  A_ETUDIER
+  REFUSEE
+}
+class AgenceCredit {
+  +code : String
+  +nom : String
+  +ville : String
+}
+class Client {
+  +identifiant : String
+  +nom : String
+  +dateNaissance : Date
+  +revenuMensuel : int  « XAF »
+  +chargesMensuelles : int
+  +incidentsPaiement : int
+  +age() : int
+  +ratioEndettement() : int
+  +scoreCredit() : int
+}
+class DemandeCredit {
+  +reference : String
+  +typeCredit : TypeCredit
+  +montant : int
+  +dureeMois : int
+  +tauxAnnuel : double
+  +statut : StatutDemande
+  +mensualite() : int
+  +tauxEffort() : int
+}
+class Evaluation {
+  +versionRegles : int
+  +ratioEndettement : int
+  +score : int
+  +mensualite : int
+  +tauxEffort : int
+  +decisionAuto : DecisionAuto
+  +motifs : String[*]
+  +calculeLe : DateTime
+}
+class DecisionManuelle {
+  +decision : String
+  +motif : String
+  +dateDecision : DateTime
+}
+class ParametreScoring {
+  +version : int
+  +seuilScoreAccept : int = 60
+  +seuilScoreEtude : int = 40
+  +seuilTauxEffort : int = 40
+  +penaliteIncident : int = 10
+  +actif : boolean
+}
+class Utilisateur {
+  +email : String
+  +role : Role
+  +actif : boolean
+}
+class JournalAudit {
+  +horodatage : DateTime
+  +action : String
+  +entite : String
+}
+AgenceCredit "1" *-- "0..*" Client : clients
+AgenceCredit "1" *-- "0..*" DemandeCredit : demandes
+Client "1" -- "0..*" DemandeCredit : demandes / client
+DemandeCredit "1" *-- "1..*" Evaluation : historique
+DemandeCredit "1" *-- "0..*" DecisionManuelle
+Evaluation "*" --> "1" ParametreScoring : appliqué
+DemandeCredit --> TypeCredit
+DemandeCredit --> StatutDemande
+Evaluation --> DecisionAuto
+Utilisateur "*" --> "0..1" AgenceCredit
+DecisionManuelle "*" --> "1" Utilisateur : analyste
+Utilisateur "1" -- "0..*" JournalAudit
+@enduml
