@@ -29,7 +29,7 @@ Colonne « Pré-recette » : résultat des tests automatisés qui rejouent le ca
 | CR-12 | Version de paramètres (seuil 70) puis activation | Nouvelles évaluations seulement | Conforme | ☐ ☐ |
 | CR-13 | Tableau de bord et export CSV | Égaux à une requête de contrôle | Conforme | ☐ ☐ |
 | CR-14 | Migration vers PostgreSQL | Comptages et empreintes identiques | Conforme | ☐ ☐ |
-| CR-15 | Restauration sur environnement vierge | Opérationnelle en moins de 4 h | **Non joué** (écart E-06) | ☐ ☐ |
+| CR-15 | Restauration sur environnement vierge | Opérationnelle en moins de 4 h | Conforme en local : restauration en 4 s, données identiques, application opérationnelle (`docs/preuves/restauration.txt`) | ☐ ☐ |
 
 ## 2. Critères globaux
 
@@ -43,7 +43,7 @@ Colonne « Pré-recette » : résultat des tests automatisés qui rejouent le ca
 | Aucune faille critique ou haute | Bandit, pip-audit, npm audit : aucune ; ZAP et Trivy **non exécutés** (E-01, E-07) |
 | NF-01 et NF-02 sous charge | Oui en local (p95 API ≤ 410 ms, écrans ≤ 44 ms, évaluation 120 ms) ; à confirmer sur le serveur (E-08) |
 | Migration sans perte | Oui (CR-14) |
-| Restauration dans le RTO | **Non démontrée** (E-06) |
+| Restauration dans le RTO | Démontrée en local ; à rejouer sur le serveur de recette |
 | Documentation | Livrée (section 3.13), à valider par l'encadrant |
 | SUS ≥ 68 | **Non mesuré** : 5 testeurs requis ([questionnaire](questionnaire-SUS.md)) |
 

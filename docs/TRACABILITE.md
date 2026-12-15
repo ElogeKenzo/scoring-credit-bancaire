@@ -41,7 +41,7 @@ Abréviations des tests : `b:` = `backend/tests/<fichier>::<test>` (pytest, SQLi
 | NF-01 Temps des écrans < 2 s (p95) | — | `backend/perf/locustfile.py` (échoue si p95 > 2 s) ; `docs/preuves/charge.txt` : p95 écrans 42–44 ms (HTML seul) | Vérifié en local (pas sur le serveur cible) |
 | NF-02 Évaluation < 300 ms (p95) | `app/domain/scoring.py` | `docs/preuves/charge.txt` : soumission p95 120 ms sous 50 utilisateurs | Vérifié en local |
 | NF-03 Disponibilité 99 % | `infra/` (redémarrage auto, contrôles de santé, alertes) | Aucune : se mesure en production | Fait |
-| NF-04 Reprise RTO 4 h / RPO 24 h | `infra/sauvegarde/*.sh` | CR-15 : voir `docs/rapports/etape-7.md` | Bloqué (client PostgreSQL 17 indisponible ici, voir E-06) |
+| NF-04 Reprise RTO 4 h / RPO 24 h | `infra/sauvegarde/*.sh`, alerte `SauvegardeEnRetard` | `docs/preuves/restauration.txt` : sauvegarde chiffrée, restauration vierge en 4 s, 9 tables identiques par empreinte | Fait (démontré localement par exécution scriptée, sans test dans la suite ; à rejouer sur le serveur) |
 | NF-05 Sécurité | Argon2id, cookies, CSRF, RBAC, en-têtes, Caddy TLS | b:test_auth, test_acces, `test_headers_and_single_error_format` ; Bandit 0 haute/moyenne ; pip-audit et npm audit : 0 vulnérabilité | Fait (ZAP, Trivy, gitleaks non exécutés : E-01, E-07) |
 | NF-06 Compatibilité | — | e2e : 64/64 sur Chrome, Edge, Firefox et mobile | Vérifié |
 | NF-07 Utilisabilité (< 3 min, SUS ≥ 68) | Formulaires guidés | `docs/recette/questionnaire-SUS.md` ; mesure humaine requise | À faire (5 testeurs humains) |
@@ -69,4 +69,4 @@ Abréviations des tests : `b:` = `backend/tests/<fichier>::<test>` (pytest, SQLi
 | CR-12 | b:`test_cr12_new_version_applies_to_new_evaluations_only` ; e2e:CR-12 | Vérifié |
 | CR-13 | b:`test_cr13_dashboard_matches_control_query`, `test_cr13_csv_export` ; e2e:CR-13 | Vérifié |
 | CR-14 | b:`test_cr14_migration` (SQLite → PostgreSQL 17) | Vérifié |
-| CR-15 | `infra/sauvegarde/restaurer.sh` | Bloqué (E-06) |
+| CR-15 | `infra/sauvegarde/restaurer.sh` ; preuve `docs/preuves/restauration.txt` | Fait (démontré localement, pas de test automatisé dans la suite) |

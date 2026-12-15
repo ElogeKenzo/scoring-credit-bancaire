@@ -12,9 +12,15 @@ if [ "$tables" != "0" ]; then
   echo "Refus : la base $PGDATABASE n'est pas vierge ($tables tables)." >&2
   exit 1
 fi
-gpg --batch --quiet --decrypt --passphrase-fd 3 --pinentry-mode loopback "$fichier" \
-    3<<<"$SAUVEGARDE_PHRASE" \
-  | pg_restore --no-owner --no-privileges --exit-on-error --dbname "$PGDATABASE"
+# Archive déchiffrée dans un dossier privé, effacée à la sortie : pg_restore lit un fichier
+# (lecture par tube non fiable sur toutes les plateformes) et l'archive est contrôlée avant écriture.
+umask 077
+travail=$(mktemp -d)
+trap 'rm -rf "$travail"' EXIT
+gpg --batch --quiet --decrypt --passphrase-fd 3 --pinentry-mode loopback \
+    -o "$travail/archive.dump" "$fichier" 3<<<"$SAUVEGARDE_PHRASE"
+pg_restore --list "$travail/archive.dump" > /dev/null
+pg_restore --no-owner --no-privileges --exit-on-error --dbname "$PGDATABASE" "$travail/archive.dump"
 psql -c "SELECT 'clients' AS table_, count(*) FROM client
          UNION ALL SELECT 'demandes', count(*) FROM demande_credit
          UNION ALL SELECT 'evaluations', count(*) FROM evaluation

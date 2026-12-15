@@ -36,3 +36,4 @@ Format : addendum, section 3. Notes de 0 à 5 dans l'ordre (fidélité ×5, séc
 | A-04 | 15/12/2026 | Le tableau de bord, la connexion et la recherche sont mesurés par Locust sur PostgreSQL 17 avec le volume de 3.14 ; l'API est préchauffée avant la mesure. |
 | A-05 | 15/12/2026 | Uvicorn tourne avec un seul processus derrière Caddy (`--proxy-headers`) : le limiteur de connexions et les métriques sont en mémoire. |
 | A-06 | 15/12/2026 | Sauvegarde chiffrée par GnuPG (AES-256, phrase passée par descripteur), somme SHA-256, copie externe, métrique d'horodatage pour l'alerte. |
+| A-07 | 15/12/2026 | `restaurer.sh` déchiffre dans un dossier temporaire privé, effacé à la sortie, et contrôle l'archive avant d'écrire : la lecture par tube a échoué sous Windows. |
