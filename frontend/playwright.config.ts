@@ -22,7 +22,14 @@ export default defineConfig({
   projects: [
     { name: "chrome", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
     { name: "edge", use: { ...devices["Desktop Edge"], channel: "msedge" } },
-    { name: "firefox", use: { ...devices["Desktop Firefox"] } },
+    {
+      name: "firefox",
+      use: {
+        ...devices["Desktop Firefox"],
+        // Le serveur n'écoute qu'en IPv4 : Firefox essayait parfois ::1 (connexion refusée).
+        launchOptions: { firefoxUserPrefs: { "network.dns.disableIPv6": true } },
+      },
+    },
     { name: "mobile", use: { ...devices["Pixel 7"], channel: "chrome" } },
   ],
   webServer: [
@@ -33,8 +40,8 @@ export default defineConfig({
     },
     {
       command: "npm start",
-      url: `http://localhost:${WEB_PORT}/connexion`,
-      env: { PORT: String(WEB_PORT), HOSTNAME: "localhost" },
+      url: `http://127.0.0.1:${WEB_PORT}/connexion`,
+      env: { PORT: String(WEB_PORT), HOSTNAME: "127.0.0.1" },
     },
   ],
 });
