@@ -31,7 +31,9 @@ export function Dialog({ title, description, open, onOpenChange, children }: Pro
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <div className="mb-4 flex items-start justify-between gap-4">
-            <Radix.Title className="font-display text-xl font-bold">{title}</Radix.Title>
+            <Radix.Title className="font-display text-2xl font-medium tracking-tight">
+              {title}
+            </Radix.Title>
             <Radix.Close className="hover:bg-tint -m-2 rounded-md p-2" aria-label="Fermer">
               <X className="size-5" aria-hidden />
             </Radix.Close>

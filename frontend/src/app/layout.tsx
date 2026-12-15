@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const nonce = (await headers()).get("x-nonce") ?? "";
-  const theme = (await cookies()).get("theme")?.value === "light" ? "light" : "dark";
+  const theme = (await cookies()).get("theme")?.value === "dark" ? "dark" : "light";
   return (
     <html lang="fr" data-theme={theme}>
       <body>

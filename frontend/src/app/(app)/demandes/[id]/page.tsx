@@ -31,7 +31,7 @@ const COLUMNS: Column<EvaluationHistorique>[] = [
 function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
     <section id={id} className="card min-w-0 p-6">
-      <h2 className="mb-4 text-lg font-bold">{title}</h2>
+      <h2 className="mb-4 text-2xl">{title}</h2>
       {children}
     </section>
   );

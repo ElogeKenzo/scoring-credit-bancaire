@@ -14,7 +14,7 @@ export function EvaluationResult({ evaluation: e }: { evaluation: Evaluation }) 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p>
           <span className="text-muted block text-sm">Score de crédit</span>
-          <strong className="font-display text-gradient text-5xl font-extrabold">
+          <strong className="font-display mt-2 inline-block text-6xl font-medium tracking-tight">
             {formatNombre(e.score)}
           </strong>
           <span className="text-muted text-xl"> / 100</span>
@@ -25,10 +25,7 @@ export function EvaluationResult({ evaluation: e }: { evaluation: Evaluation }) 
         </p>
       </div>
       <div className="bg-tint h-2.5 rounded-full" aria-hidden>
-        <div
-          className="from-accent to-accent-2 h-2.5 rounded-full bg-linear-to-r"
-          style={{ width: `${e.score}%` }}
-        />
+        <div className="bg-accent h-2.5 rounded-full" style={{ width: `${e.score}%` }} />
       </div>
       <dl className="divide-line divide-y">
         {rows.map(([label, value]) => (
@@ -39,7 +36,7 @@ export function EvaluationResult({ evaluation: e }: { evaluation: Evaluation }) 
         ))}
       </dl>
       <div>
-        <h3 className="mb-1 font-semibold">Motifs</h3>
+        <h3 className="mb-1 text-lg">Motifs</h3>
         <ul className="list-disc pl-5">
           {e.motifs.map((motif) => (
             <li key={motif}>{motif}</li>

@@ -17,11 +17,11 @@ async function sansDebordement(page: Page, adresse: string) {
   expect(debordement, adresse).toBe(0);
 }
 
-/** Thème sombre par défaut, puis clair, sur la page ouverte. */
+/** Thème clair par défaut, puis sombre, sur la page ouverte. */
 async function verifierDeuxThemes(page: Page) {
   await verifierAccessibilite(page);
   await page.getByRole("button", { name: "Changer de thème" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await verifierAccessibilite(page);
   await page.getByRole("button", { name: "Changer de thème" }).click();
 }
@@ -43,7 +43,15 @@ test("le thème choisi est rendu par le serveur", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Changer de thème" }).click();
   const reponse = await page.reload();
-  expect(await reponse?.text()).toContain('data-theme="light"');
+  expect(await reponse?.text()).toContain('data-theme="dark"');
+});
+
+test("l'animation de l'accueil s'arrête à la demande", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Arrêter l'animation" }).click();
+  await expect(page.locator(".orbit-tour")).toHaveCSS("animation-play-state", "paused");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".orbit-tour")).toHaveCSS("animation-name", "none");
 });
 
 for (const [role, adresses] of Object.entries(ECRANS) as [Role, string[]][]) {

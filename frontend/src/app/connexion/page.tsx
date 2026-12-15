@@ -29,15 +29,15 @@ export default function ConnexionPage() {
   const { errors } = formState;
 
   return (
-    <div className="bg-hero flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col">
       <title>Connexion – Scoring de crédit</title>
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-2">
         <Brand />
         <ThemeToggle />
       </header>
       <main className="grid grow place-items-center px-4 py-10">
-        <div className="card shadow-primary/20 w-full max-w-md p-8 shadow-2xl">
-          <h1 className="mb-2 text-3xl font-bold">Connexion</h1>
+        <div className="card shadow-float w-full max-w-md p-8">
+          <h1 className="mb-2 text-5xl">Connexion</h1>
           <p className="text-muted mb-6">Connectez-vous avec votre compte professionnel.</p>
           {/* method="post" : sans JavaScript, le mot de passe n'irait jamais dans l'adresse. */}
           <form
