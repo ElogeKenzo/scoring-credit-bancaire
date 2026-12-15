@@ -23,11 +23,17 @@ export function DecisionChart({ rows }: { rows: ChartRow[] }) {
           />
           <Tooltip
             cursor={{ fill: "var(--color-tint)" }}
+            contentStyle={{
+              background: "var(--color-surface)",
+              border: "1px solid var(--color-line)",
+              borderRadius: 8,
+            }}
+            itemStyle={{ color: "var(--color-ink)" }}
             formatter={(value) => [formatNombre(Number(value)), "Demandes"]}
           />
           <Bar
             dataKey="nombre"
-            fill="var(--color-primary)"
+            fill="var(--color-accent)"
             barSize={22}
             radius={[0, 4, 4, 0]}
             isAnimationActive={false}

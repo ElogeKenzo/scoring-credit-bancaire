@@ -3,7 +3,7 @@ import { useId, type ComponentProps, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const control =
-  "bg-surface border-field aria-invalid:border-bad min-h-10 w-full rounded-md border px-3 py-2 aria-invalid:border-2";
+  "bg-input border-field aria-invalid:border-bad min-h-10 w-full rounded-lg border px-3 py-2 aria-invalid:border-2";
 
 type Shared = { label: string; error?: string; hint?: string };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Files, Timer, Wallet, type LucideIcon } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Empty, ErrorMessage, Loading } from "@/components/ui/feedback";
@@ -25,11 +26,14 @@ function complete(labels: Record<string, string>, rows: TableauDeBord["par_statu
   });
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
+function Figure({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
   return (
-    <div className="p-5">
-      <dt className="text-muted text-sm">{label}</dt>
-      <dd className="text-2xl font-bold">{value}</dd>
+    <div className="card p-6">
+      <dt className="text-muted mb-3 flex items-center gap-3 text-sm">
+        <Icon className="bg-tint text-accent size-10 rounded-xl p-2.5" aria-hidden />
+        {label}
+      </dt>
+      <dd className="font-display text-2xl font-bold">{value}</dd>
     </div>
   );
 }
@@ -51,15 +55,16 @@ export default function TableauDeBordPage() {
       {data?.total_demandes === 0 && <Empty>Aucune demande dans le portefeuille.</Empty>}
       {!!data?.total_demandes && (
         <div className="grid gap-6">
-          <dl className="bg-surface border-line divide-line grid divide-y rounded-lg border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <Figure label="Demandes" value={formatNombre(data.total_demandes)} />
-            <Figure label="Montant demandé" value={formatXaf(data.montant_total)} />
+          <dl className="grid gap-4 md:grid-cols-3">
+            <Figure icon={Files} label="Demandes" value={formatNombre(data.total_demandes)} />
+            <Figure icon={Wallet} label="Montant demandé" value={formatXaf(data.montant_total)} />
             <Figure
+              icon={Timer}
               label="Délai moyen de traitement"
               value={typeof delai === "number" ? formatDuree(delai) : "Aucun dossier clos"}
             />
           </dl>
-          <section className="bg-surface border-line min-w-0 rounded-lg border p-6">
+          <section className="card min-w-0 p-6">
             <h2 className="mb-4 text-lg font-bold">Décisions automatiques</h2>
             <div className="grid items-center gap-6 *:min-w-0 lg:grid-cols-2">
               <DecisionChart rows={decisions} />

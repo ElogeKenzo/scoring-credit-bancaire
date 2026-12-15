@@ -34,7 +34,7 @@ function Results({ onPick }: { onPick: (client: Client) => void }) {
           <li key={client.id}>
             <button
               type="button"
-              className="hover:bg-tint w-full rounded px-2 py-2.5 text-left"
+              className="hover:bg-tint w-full rounded-lg px-2 py-2.5 text-left"
               onClick={() => onPick(client)}
             >
               <span className="font-semibold">{client.identifiant}</span> {client.nom}

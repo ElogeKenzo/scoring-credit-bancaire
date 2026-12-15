@@ -23,7 +23,7 @@ const COLUMNS: Column<Demande>[] = [
   {
     header: "Référence",
     cell: (d) => (
-      <Link href={`/demandes/${d.id}`} className="text-primary font-semibold underline">
+      <Link href={`/demandes/${d.id}`} className="text-accent font-semibold underline">
         {d.reference}
       </Link>
     ),

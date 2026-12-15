@@ -10,6 +10,8 @@ test("captures du guide utilisateur", async ({ page }) => {
   const capture = (nom: string) =>
     page.screenshot({ path: `${DOSSIER}/${nom}.png`, fullPage: true, animations: "disabled" });
 
+  await page.goto("/");
+  await capture("accueil");
   await page.goto("/connexion");
   await capture("connexion");
 

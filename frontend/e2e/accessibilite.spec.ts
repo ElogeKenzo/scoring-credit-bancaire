@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { connecter, saisirDemande, unique, verifierAccessibilite, type Role } from "./outils";
 
@@ -10,26 +10,52 @@ const ECRANS: Record<Role, string[]> = {
   auditeur: ["/audit"],
 };
 
-test("connexion et page introuvable accessibles", async ({ page }) => {
-  for (const adresse of ["/connexion", "/adresse-inconnue"]) {
+async function sansDebordement(page: Page, adresse: string) {
+  const debordement = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(debordement, adresse).toBe(0);
+}
+
+/** Thème sombre par défaut, puis clair, sur la page ouverte. */
+async function verifierDeuxThemes(page: Page) {
+  await verifierAccessibilite(page);
+  await page.getByRole("button", { name: "Changer de thème" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await verifierAccessibilite(page);
+  await page.getByRole("button", { name: "Changer de thème" }).click();
+}
+
+test("accueil, connexion et page introuvable accessibles", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const adresse of ["/", "/connexion"]) {
     await page.goto(adresse);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await verifierAccessibilite(page);
+    await verifierDeuxThemes(page);
+    await sansDebordement(page, adresse);
   }
+  await page.goto("/adresse-inconnue");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await verifierAccessibilite(page);
+});
+
+test("le thème choisi est rendu par le serveur", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Changer de thème" }).click();
+  const reponse = await page.reload();
+  expect(await reponse?.text()).toContain('data-theme="light"');
 });
 
 for (const [role, adresses] of Object.entries(ECRANS) as [Role, string[]][]) {
   test(`écrans accessibles et sans débordement : ${role}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await connecter(page, role);
     for (const adresse of adresses) {
       await page.goto(adresse);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await expect(page.getByText("Chargement…")).toHaveCount(0);
-      await verifierAccessibilite(page);
-      const debordement = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      );
-      expect(debordement, adresse).toBe(0);
+      await verifierDeuxThemes(page);
+      await sansDebordement(page, adresse);
     }
   });
 }

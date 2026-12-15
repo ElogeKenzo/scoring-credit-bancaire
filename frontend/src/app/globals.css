@@ -1,36 +1,83 @@
 @import "tailwindcss";
-@import "@fontsource-variable/public-sans";
+@import "@fontsource-variable/inter";
+@import "@fontsource/poppins/600.css";
+@import "@fontsource/poppins/700.css";
+@import "@fontsource/poppins/800.css";
 
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* Thème sombre par défaut. « primary » remplit les boutons, « accent » colore texte et repères. */
 @theme {
-  --font-sans: "Public Sans Variable", system-ui, sans-serif;
-  --color-page: #f3f5f7;
-  --color-surface: #ffffff;
-  --color-ink: #16212e;
-  --color-muted: #55626f;
-  --color-line: #d5dbe1;
-  --color-field: #7a8794;
-  --color-primary: #174f86;
-  --color-primary-dark: #103a64;
-  --color-tint: #e8f0f8;
-  --color-good: #17663a;
-  --color-good-tint: #e6f3eb;
-  --color-warn: #7d4a00;
-  --color-warn-tint: #fdf1dc;
-  --color-bad: #a3211c;
-  --color-bad-tint: #fbeae9;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Poppins", "Inter Variable", system-ui, sans-serif;
+  --color-page: #020617;
+  --color-surface: #0f172a;
+  --color-input: #080f20;
+  --color-ink: #f8fafc;
+  --color-muted: #a3b1c6;
+  --color-line: #253149;
+  --color-field: #64748b;
+  --color-primary: #7c3aed;
+  --color-primary-dark: #6d28d9;
+  --color-accent: #a78bfa;
+  --color-accent-2: #2dd4bf;
+  --color-glow: #2e1065;
+  --color-tint: #1e1b42;
+  --color-good: #34d399;
+  --color-good-tint: #0a2c26;
+  --color-warn: #fbbf24;
+  --color-warn-tint: #33270d;
+  --color-bad: #fb8585;
+  --color-bad-tint: #3a151d;
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+    --color-page: #f8fafc;
+    --color-surface: #ffffff;
+    --color-input: #ffffff;
+    --color-ink: #0f172a;
+    --color-muted: #475569;
+    --color-line: #dbe2ea;
+    --color-primary: #6d28d9;
+    --color-primary-dark: #5b21b6;
+    --color-accent: #6d28d9;
+    --color-accent-2: #0f766e;
+    --color-glow: #e9d5ff;
+    --color-tint: #f1ebfe;
+    --color-good: #17663a;
+    --color-good-tint: #e6f3eb;
+    --color-warn: #7d4a00;
+    --color-warn-tint: #fdf1dc;
+    --color-bad: #a3211c;
+    --color-bad-tint: #fbeae9;
+  }
   body {
     @apply bg-page text-ink text-base leading-normal;
   }
+  h1,
+  h2,
+  h3 {
+    @apply font-display text-balance;
+  }
+  [id] {
+    @apply scroll-mt-24;
+  }
   :focus-visible {
-    @apply outline-primary outline-2 outline-offset-2;
+    @apply outline-accent outline-2 outline-offset-2;
   }
   button:not(:disabled) {
     cursor: pointer;
   }
   @media (prefers-reduced-motion: reduce) {
+    :root {
+      scroll-behavior: auto;
+    }
     *,
     ::before,
     ::after {
@@ -38,4 +85,14 @@
       transition: none !important;
     }
   }
+}
+
+@utility card {
+  @apply bg-surface border-line rounded-2xl border;
+}
+@utility text-gradient {
+  @apply from-accent to-accent-2 bg-linear-to-r bg-clip-text text-transparent;
+}
+@utility bg-hero {
+  background-image: radial-gradient(circle at top center, var(--color-glow) 0%, transparent 70%);
 }

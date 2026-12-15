@@ -53,13 +53,29 @@ describe("session", () => {
     await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/tableau-de-bord"));
   });
 
-  it.each([
-    [refus(401, "Expirée"), "/connexion"],
-    [{ body: utilisateur("AUDITEUR") }, "/audit"],
-  ])("dirige l'accueil selon la session", async (reponse, destination) => {
-    simulerApi({ "POST /auth/refresh": reponse });
+  it("envoie une personne connectée vers son écran", async () => {
+    simulerApi({ "POST /auth/refresh": { body: utilisateur("AUDITEUR") } });
     afficher(<Home />);
-    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith(destination));
+    await waitFor(() => expect(navigation.router.replace).toHaveBeenCalledWith("/audit"));
+  });
+
+  it("présente l'application à un visiteur sans le rediriger", async () => {
+    simulerApi({});
+    afficher(<Home />, null);
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("règles claires");
+    expect(screen.getByRole("link", { name: "Connexion" })).toHaveAttribute("href", "/connexion");
+    expect(screen.getByText("91 829 XAF", { exact: false })).toBeInTheDocument();
+    expect(navigation.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("bascule entre thème sombre et clair, et retient le choix", async () => {
+    document.documentElement.dataset.theme = "dark";
+    afficher(<ConnexionPage />);
+    await userEvent.click(await bouton("Changer de thème"));
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(document.cookie).toContain("theme=light");
+    await userEvent.click(await bouton("Changer de thème"));
+    expect(document.cookie).toContain("theme=dark");
   });
 
   it("montre la navigation du rôle puis déconnecte", async () => {
