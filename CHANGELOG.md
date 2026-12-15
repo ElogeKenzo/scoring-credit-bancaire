@@ -4,6 +4,11 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 
 ## [Non publié]
 
+## [1.0.0-rc.2] - 2026-12-15
+
+### Corrigé
+- Restauration : déchiffrement dans un fichier temporaire privé avant `pg_restore` (la lecture par tube échouait) ; CR-15 démontré.
+
 ## [1.0.0-rc.1] - 2026-12-15
 
 Version candidate : toutes les exigences `Must` et `Should` du cahier des charges, vérifiées sur le poste de développement. Recette officielle et déploiement à faire.
