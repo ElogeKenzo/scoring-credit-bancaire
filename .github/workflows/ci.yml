@@ -54,7 +54,7 @@ jobs:
         run: |
           npm ci
           npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: couverture
           path: |
@@ -100,7 +100,7 @@ jobs:
           npm run build
           npm run e2e
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: playwright, path: frontend/playwright-report/ }
 
   securite:
