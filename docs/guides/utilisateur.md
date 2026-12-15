@@ -6,11 +6,13 @@ Application de scoring de crédit — version 1.0. Ce guide présente chaque éc
 
 ![Écran de connexion](../captures/connexion.png)
 
-1. Ouvrez l'adresse communiquée par votre agence (toujours en `https://`).
+1. Ouvrez l'adresse communiquée par votre agence (toujours en `https://`), puis choisissez **Connexion**.
 2. Saisissez votre e-mail professionnel et votre mot de passe, puis **Se connecter**.
 3. Après 5 erreurs successives, le compte est bloqué 15 minutes. Si vous avez oublié votre mot de passe, demandez à l'administrateur de le réinitialiser.
 
 La session reste ouverte 7 jours au plus. Pour la fermer vous-même, utilisez l'icône de sortie en haut à droite, à côté de votre nom et de votre rôle.
+
+Le bouton rond en forme de soleil ou de lune passe du thème sombre au thème clair. Votre choix est retenu sur cet appareil.
 
 Les montants sont en francs CFA (XAF), avec une espace entre les milliers ; les dates sont au format jj/mm/aaaa.
 

@@ -24,6 +24,7 @@ Format : addendum, section 3. Notes de 0 à 5 dans l'ordre (fidélité ×5, séc
 | D-16 | 14/12/2026 | 3.6 | `PATCH /clients/{id}` sans `GET /clients/{id}` listé | A. modifier depuis la liste, qui renvoie la fiche complète (5,5,5,5,5)=85 ; B. ajouter la route (3,4,4,5,4)=66 | A : rien à ajouter | Totale | non |
 | D-17 | 15/12/2026 | 2.2, prompt (ordre Must → Should → Could) | Réaliser les `Could` (F-18, F-20, F-21, F-24) | A. ne pas les réaliser (5,5,5,5,5)=85 ; B. les réaliser (2,3,3,4,3)=58 | A : la règle les réserve au cas où tout est Vérifié et la chaîne CI verte ; la CI n'a jamais tourné (E-02) et NF-04, NF-07 restent ouverts | Totale | non |
 | D-18 | 15/12/2026 | 3.7, NF-01 | Coût d'Argon2id : les paramètres par défaut (64 Mio, t=3, p=4) donnaient un p95 de connexion de 1,3 s sous 50 utilisateurs | A. paramètres OWASP « m=46 Mio, t=1, p=1 » (5,5,4,5,5)=81 ; B. garder les défauts (5,2,5,5,5)=74 | A : toujours Argon2id, conforme à la recommandation OWASP, p95 de connexion 410 ms ; les anciens hachages restent vérifiables | Une ligne | **À CONFIRMER** |
+| D-19 | 15/12/2026 | 3.9, NF-06, NF-08 | Habillage demandé par le commanditaire d'après la maquette « BankAI » ; le CDC ne prévoit pas de page d'accueil | A. reprendre le style (thème sombre violet, thème clair au choix) et une page d'accueil de pure présentation ; B. copier la maquette telle quelle | A : la maquette annonce des choses fausses ou hors CDC (Random Forest, tarifs, export PDF, statistiques), non reprises. Aucun appel d'API, aucune donnée ni règle ajoutés ; l'exemple affiché est D001 (Annexe E). Polices et icônes servies localement, car la CSP interdit les CDN | Totale | non |
 
 
 ## Classe A (détails d'implémentation)
@@ -37,3 +38,4 @@ Format : addendum, section 3. Notes de 0 à 5 dans l'ordre (fidélité ×5, séc
 | A-05 | 15/12/2026 | Uvicorn tourne avec un seul processus derrière Caddy (`--proxy-headers`) : le limiteur de connexions et les métriques sont en mémoire. |
 | A-06 | 15/12/2026 | Sauvegarde chiffrée par GnuPG (AES-256, phrase passée par descripteur), somme SHA-256, copie externe, métrique d'horodatage pour l'alerte. |
 | A-07 | 15/12/2026 | `restaurer.sh` déchiffre dans un dossier temporaire privé, effacé à la sortie, et contrôle l'archive avant d'écrire : la lecture par tube a échoué sous Windows. |
+| A-08 | 15/12/2026 | Thème sombre ou clair retenu dans un cookie `theme` (valeur `dark` ou `light`, un an, `SameSite=Strict`) : le serveur rend la page dans le bon thème sans script. Ce cookie n'identifie personne. |
