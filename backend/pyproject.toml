@@ -47,6 +47,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S105", "S106", "S311", "S608"]
+"perf/**" = ["S105", "S311"]
 
 [tool.mypy]
 strict = true

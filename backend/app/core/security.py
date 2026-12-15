@@ -19,7 +19,8 @@ from app.core.config import Settings
 ALGORITHM = "HS256"
 TokenType = Literal["access", "refresh"]
 
-_hasher = PasswordHasher()  # Argon2id par défaut
+# Argon2id, paramètres OWASP à un seul fil : les connexions simultanées ne saturent pas 2 vCPU.
+_hasher = PasswordHasher(time_cost=1, memory_cost=47_104, parallelism=1)
 # Vérifié quand l'e-mail est inconnu, pour que la durée de réponse ne le révèle pas.
 _DUMMY_HASH = _hasher.hash(secrets.token_urlsafe(16))
 
