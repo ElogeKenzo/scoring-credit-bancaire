@@ -1,10 +1,10 @@
 # API : dépendances verrouillées et vérifiées par empreinte, utilisateur non privilégié.
-FROM python:3.12-slim-bookworm AS dependances
+FROM python:3.15-slim-bookworm AS dependances
 WORKDIR /app
 COPY requirements.lock .
 RUN pip install --no-cache-dir --require-hashes --no-deps -r requirements.lock
 
-FROM python:3.12-slim-bookworm
+FROM python:3.15-slim-bookworm
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONUTF8=1
 RUN useradd --system --uid 10001 --no-create-home api \
  && mkdir /donnees && chown api /donnees
