@@ -1,6 +1,6 @@
 [project]
 name = "scoring-credit-api"
-version = "0.1.0"
+version = "1.0.0rc1"
 description = "API de scoring de crédit bancaire"
 requires-python = ">=3.12,<3.13"
 dependencies = [

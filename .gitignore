@@ -25,3 +25,4 @@ test-results/
 *.enc
 *.dump
 .agent/
+docs/**/*.tmp.html

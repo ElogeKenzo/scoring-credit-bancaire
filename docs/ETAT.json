@@ -1,9 +1,9 @@
 {
-  "statut": "EN_COURS",
-  "etape_courante": 1,
-  "tache_courante": "Socle du projet",
-  "iteration": 1,
+  "statut": "EN_ATTENTE_UTILISATEUR",
+  "etape_courante": 11,
+  "tache_courante": "Arrêt prévu : déploiement réel, dépôt distant et restauration CR-15",
+  "iteration": 2,
   "iterations_sans_progres": 0,
-  "derniere_action": "Étape 0 close",
-  "date": "2026-12-14"
+  "derniere_action": "Version candidate 1.0.0-rc.1 vérifiée localement ; voir docs/rapports/ARRET.md",
+  "date": "2026-12-15"
 }

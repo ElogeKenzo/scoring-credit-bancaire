@@ -22,6 +22,9 @@ Format : addendum, section 3. Notes de 0 à 5 dans l'ordre (fidélité ×5, séc
 | D-14 | 14/12/2026 | 3.12, 3.6 | Prometheus lit des métriques, aucun endpoint n'est listé | A. `/metrics` hors `/api/v1`, bloqué par Caddy (5,4,5,5,5)=81 ; B. pas de métriques (0,5,5,5,5)=60 | A : exigé par 3.3 et 3.12 | Une route | oui |
 | D-15 | 14/12/2026 | 3.7 | Code de réponse de la limitation de débit | A. 429 (5,5,5,5,5)=85 ; B. 423 (2,4,5,5,4)=64 | A : 423 désigne déjà le verrouillage du compte | Une constante | oui |
 | D-16 | 14/12/2026 | 3.6 | `PATCH /clients/{id}` sans `GET /clients/{id}` listé | A. modifier depuis la liste, qui renvoie la fiche complète (5,5,5,5,5)=85 ; B. ajouter la route (3,4,4,5,4)=66 | A : rien à ajouter | Totale | non |
+| D-17 | 15/12/2026 | 2.2, prompt (ordre Must → Should → Could) | Réaliser les `Could` (F-18, F-20, F-21, F-24) | A. ne pas les réaliser (5,5,5,5,5)=85 ; B. les réaliser (2,3,3,4,3)=58 | A : la règle les réserve au cas où tout est Vérifié et la chaîne CI verte ; la CI n'a jamais tourné (E-02) et NF-04, NF-07 restent ouverts | Totale | non |
+| D-18 | 15/12/2026 | 3.7, NF-01 | Coût d'Argon2id : les paramètres par défaut (64 Mio, t=3, p=4) donnaient un p95 de connexion de 1,3 s sous 50 utilisateurs | A. paramètres OWASP « m=46 Mio, t=1, p=1 » (5,5,4,5,5)=81 ; B. garder les défauts (5,2,5,5,5)=74 | A : toujours Argon2id, conforme à la recommandation OWASP, p95 de connexion 410 ms ; les anciens hachages restent vérifiables | Une ligne | **À CONFIRMER** |
+
 
 ## Classe A (détails d'implémentation)
 
@@ -30,3 +33,6 @@ Format : addendum, section 3. Notes de 0 à 5 dans l'ordre (fidélité ×5, séc
 | A-01 | 14/12/2026 | Fichiers du CDC rangés dans `/docs/cdc`, projet IDM dans `/idm`, sans modification (empreintes dans `PROTEGES.sha256`). |
 | A-02 | 14/12/2026 | Le frontend relaie `/api` vers l'API en développement : même origine, donc `SameSite=Strict` fonctionne. |
 | A-03 | 14/12/2026 | Le verrouillage expiré remet le compteur d'échecs à 0. |
+| A-04 | 15/12/2026 | Le tableau de bord, la connexion et la recherche sont mesurés par Locust sur PostgreSQL 17 avec le volume de 3.14 ; l'API est préchauffée avant la mesure. |
+| A-05 | 15/12/2026 | Uvicorn tourne avec un seul processus derrière Caddy (`--proxy-headers`) : le limiteur de connexions et les métriques sont en mémoire. |
+| A-06 | 15/12/2026 | Sauvegarde chiffrée par GnuPG (AES-256, phrase passée par descripteur), somme SHA-256, copie externe, métrique d'horodatage pour l'alerte. |

@@ -1,6 +1,6 @@
 {
   "name": "scoring-credit-web",
-  "version": "0.1.0",
+  "version": "1.0.0-rc.1",
   "private": true,
   "engines": {
     "node": ">=22"
@@ -17,7 +17,8 @@
     "test": "vitest run --coverage",
     "e2e": "playwright test",
     "captures": "playwright test --config playwright.captures.config.ts",
-    "api:types": "openapi-typescript openapi.json -o src/lib/api-types.ts && prettier --write src/lib/api-types.ts openapi.json"
+    "api:types": "openapi-typescript openapi.json -o src/lib/api-types.ts && prettier --write src/lib/api-types.ts openapi.json",
+    "docs:pdf": "node scripts/documents-pdf.mjs"
   },
   "dependencies": {
     "@fontsource-variable/public-sans": "^5.3.1",
