@@ -5,12 +5,11 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const button = cva(
-  "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-colors disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex min-h-10 items-center justify-center gap-2 rounded-full border px-5 py-2 text-sm font-medium whitespace-nowrap transition-colors disabled:opacity-60 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        primary:
-          "border-primary bg-primary text-white hover:bg-primary-dark shadow-primary/25 shadow-lg",
+        primary: "border-primary bg-primary text-on-primary hover:bg-primary-dark",
         secondary: "border-field bg-surface text-ink hover:bg-tint",
         danger: "border-bad bg-surface text-bad hover:bg-bad-tint",
         ghost: "text-accent border-transparent px-2 hover:underline",

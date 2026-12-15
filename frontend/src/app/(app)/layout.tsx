@@ -42,7 +42,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
             aria-label="Navigation principale"
             className="order-last w-full md:order-none md:w-auto"
           >
-            <ul className="flex flex-wrap gap-x-5">
+            <ul className="border-line mb-3 flex w-fit flex-wrap gap-1 rounded-3xl border p-1 md:mb-0">
               {NAVIGATION[user.role].map(([href, label]) => {
                 const current = pathname.startsWith(href);
                 return (
@@ -51,8 +51,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                       href={href}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "text-muted hover:text-ink inline-block border-b-2 border-transparent py-3 font-medium transition-colors",
-                        current && "border-accent text-accent",
+                        "text-muted hover:bg-tint hover:text-ink inline-block rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
+                        current &&
+                          "bg-primary text-on-primary hover:bg-primary hover:text-on-primary",
                       )}
                     >
                       {label}

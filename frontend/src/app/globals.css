@@ -1,61 +1,61 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource/poppins/600.css";
-@import "@fontsource/poppins/700.css";
-@import "@fontsource/poppins/800.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
 
-@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-/* Thème sombre par défaut. « primary » remplit les boutons, « accent » colore texte et repères. */
+/* Thème clair par défaut. « primary » remplit les boutons, « accent » colore liens et repères. */
 @theme {
   --font-sans: "Inter Variable", system-ui, sans-serif;
-  --font-display: "Poppins", "Inter Variable", system-ui, sans-serif;
-  --color-page: #020617;
-  --color-surface: #0f172a;
-  --color-input: #080f20;
-  --color-ink: #f8fafc;
-  --color-muted: #a3b1c6;
-  --color-line: #253149;
-  --color-field: #64748b;
-  --color-primary: #7c3aed;
-  --color-primary-dark: #6d28d9;
-  --color-accent: #a78bfa;
-  --color-accent-2: #2dd4bf;
-  --color-glow: #2e1065;
-  --color-tint: #1e1b42;
-  --color-good: #34d399;
-  --color-good-tint: #0a2c26;
-  --color-warn: #fbbf24;
-  --color-warn-tint: #33270d;
-  --color-bad: #fb8585;
-  --color-bad-tint: #3a151d;
+  --font-display: "Newsreader Variable", Georgia, serif;
+  --color-page: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-input: #ffffff;
+  --color-ink: #141414;
+  --color-muted: #66645f;
+  --color-line: #e6e3dc;
+  --color-field: #8a877f;
+  --color-primary: #141414;
+  --color-primary-dark: #3a3936;
+  --color-on-primary: #ffffff;
+  --color-accent: #5b3fc4;
+  --color-tint: #f1efea;
+  --color-good: #17663a;
+  --color-good-tint: #e6f3eb;
+  --color-warn: #7d4a00;
+  --color-warn-tint: #fdf1dc;
+  --color-bad: #a3211c;
+  --color-bad-tint: #fbeae9;
+  --shadow-float: 0 22px 40px -22px rgb(40 35 25 / 0.28);
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
     scroll-behavior: smooth;
   }
-  [data-theme="light"] {
-    color-scheme: light;
-    --color-page: #f8fafc;
-    --color-surface: #ffffff;
-    --color-input: #ffffff;
-    --color-ink: #0f172a;
-    --color-muted: #475569;
-    --color-line: #dbe2ea;
-    --color-primary: #6d28d9;
-    --color-primary-dark: #5b21b6;
-    --color-accent: #6d28d9;
-    --color-accent-2: #0f766e;
-    --color-glow: #e9d5ff;
-    --color-tint: #f1ebfe;
-    --color-good: #17663a;
-    --color-good-tint: #e6f3eb;
-    --color-warn: #7d4a00;
-    --color-warn-tint: #fdf1dc;
-    --color-bad: #a3211c;
-    --color-bad-tint: #fbeae9;
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-page: #141311;
+    --color-surface: #1e1d1a;
+    --color-input: #171613;
+    --color-ink: #f5f3ee;
+    --color-muted: #b5b2a9;
+    --color-line: #35332e;
+    --color-field: #858279;
+    --color-primary: #f5f3ee;
+    --color-primary-dark: #d8d5cc;
+    --color-on-primary: #141414;
+    --color-accent: #b9a6ff;
+    --color-tint: #2a2824;
+    --color-good: #6fd39a;
+    --color-good-tint: #16301f;
+    --color-warn: #f3bf5f;
+    --color-warn-tint: #35280f;
+    --color-bad: #ff9a93;
+    --color-bad-tint: #3d1a18;
+    --shadow-float: 0 22px 40px -22px rgb(0 0 0 / 0.8);
   }
   body {
     @apply bg-page text-ink text-base leading-normal;
@@ -63,7 +63,7 @@
   h1,
   h2,
   h3 {
-    @apply font-display text-balance;
+    @apply font-display font-medium tracking-tight text-balance;
   }
   [id] {
     @apply scroll-mt-24;
@@ -88,11 +88,5 @@
 }
 
 @utility card {
-  @apply bg-surface border-line rounded-2xl border;
-}
-@utility text-gradient {
-  @apply from-accent to-accent-2 bg-linear-to-r bg-clip-text text-transparent;
-}
-@utility bg-hero {
-  background-image: radial-gradient(circle at top center, var(--color-glow) 0%, transparent 70%);
+  @apply bg-surface border-line rounded-3xl border;
 }

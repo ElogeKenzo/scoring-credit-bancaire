@@ -12,7 +12,7 @@ Application de scoring de crédit — version 1.0. Ce guide présente chaque éc
 
 La session reste ouverte 7 jours au plus. Pour la fermer vous-même, utilisez l'icône de sortie en haut à droite, à côté de votre nom et de votre rôle.
 
-Le bouton rond en forme de soleil ou de lune passe du thème sombre au thème clair. Votre choix est retenu sur cet appareil.
+Le bouton rond en forme de soleil ou de lune passe du thème clair au thème sombre. Votre choix est retenu sur cet appareil.
 
 Les montants sont en francs CFA (XAF), avec une espace entre les milliers ; les dates sont au format jj/mm/aaaa.
 

@@ -64,8 +64,17 @@ describe("session", () => {
     afficher(<Home />, null);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("règles claires");
     expect(screen.getByRole("link", { name: "Connexion" })).toHaveAttribute("href", "/connexion");
-    expect(screen.getByText("91 829 XAF", { exact: false })).toBeInTheDocument();
+    expect(document.getElementById("exemple")).toHaveTextContent(/91 829 XAF/);
     expect(navigation.router.replace).not.toHaveBeenCalled();
+  });
+
+  it("laisse arrêter puis relancer l'animation de l'accueil", async () => {
+    simulerApi({});
+    afficher(<Home />, null);
+    await userEvent.click(await bouton("Arrêter l'animation"));
+    expect(document.querySelector("[data-pause='true']")).not.toBeNull();
+    await userEvent.click(await bouton("Relancer l'animation"));
+    expect(document.querySelector("[data-pause='true']")).toBeNull();
   });
 
   it("bascule entre thème sombre et clair, et retient le choix", async () => {

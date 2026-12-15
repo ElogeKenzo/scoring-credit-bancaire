@@ -30,10 +30,10 @@ function Figure({ icon: Icon, label, value }: { icon: LucideIcon; label: string;
   return (
     <div className="card p-6">
       <dt className="text-muted mb-3 flex items-center gap-3 text-sm">
-        <Icon className="bg-tint text-accent size-10 rounded-xl p-2.5" aria-hidden />
+        <Icon className="bg-tint text-accent size-10 rounded-full p-2.5" aria-hidden />
         {label}
       </dt>
-      <dd className="font-display text-2xl font-bold">{value}</dd>
+      <dd className="font-display text-4xl font-medium tracking-tight">{value}</dd>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export default function TableauDeBordPage() {
             />
           </dl>
           <section className="card min-w-0 p-6">
-            <h2 className="mb-4 text-lg font-bold">Décisions automatiques</h2>
+            <h2 className="mb-4 text-2xl">Décisions automatiques</h2>
             <div className="grid items-center gap-6 *:min-w-0 lg:grid-cols-2">
               <DecisionChart rows={decisions} />
               <Table
@@ -77,7 +77,7 @@ export default function TableauDeBordPage() {
             </div>
           </section>
           <section className="min-w-0">
-            <h2 className="mb-3 text-lg font-bold">Demandes par statut</h2>
+            <h2 className="mb-3 text-2xl">Demandes par statut</h2>
             <Table
               caption="Demandes par statut"
               columns={columns("Statut")}

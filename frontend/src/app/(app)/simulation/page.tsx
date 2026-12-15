@@ -78,7 +78,7 @@ export default function SimulationPage() {
         <div aria-live="polite">
           {simulate.data && (
             <section className="card p-6">
-              <h2 className="mb-4 text-lg font-bold">Résultat de la simulation</h2>
+              <h2 className="mb-4 text-2xl">Résultat de la simulation</h2>
               <EvaluationResult evaluation={simulate.data} />
             </section>
           )}
