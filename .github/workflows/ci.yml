@@ -1,0 +1,172 @@
+# Chaîne d'intégration (section 3.8) : un échec bloque la suite et la fusion.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+    tags: ["v*"]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  statique:
+    name: Format et analyse statique
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install --require-hashes --no-deps -r backend/requirements-dev.lock
+      - working-directory: backend
+        run: |
+          ruff format --check .
+          ruff check .
+          mypy
+          bandit -q -r app -ll
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm run format:check
+          npm run lint
+          npm run typecheck
+      - name: Fichiers de référence intacts
+        run: sha256sum -c docs/PROTEGES.sha256
+
+  unitaires:
+    name: Tests unitaires et couverture
+    needs: statique
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install --require-hashes --no-deps -r backend/requirements-dev.lock
+      - working-directory: backend
+        run: pytest --cov=app --cov-report=term --cov-report=xml --cov-fail-under=80
+      - working-directory: frontend
+        run: |
+          npm ci
+          npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: couverture
+          path: |
+            backend/coverage.xml
+            frontend/coverage/
+
+  integration:
+    name: Intégration PostgreSQL 17 et contrat d'API
+    needs: unitaires
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_PASSWORD: ci, POSTGRES_DB: scoring }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://postgres:ci@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install --require-hashes --no-deps -r backend/requirements-dev.lock
+      - working-directory: backend
+        run: pytest
+
+  bout-en-bout:
+    name: Parcours de bout en bout et accessibilité
+    needs: unitaires
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: pip install --require-hashes --no-deps -r backend/requirements-dev.lock
+      - working-directory: frontend
+        env: { BACKEND_URL: "http://127.0.0.1:8010" }
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium firefox msedge
+          npm run build
+          npm run e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: playwright, path: frontend/playwright-report/ }
+
+  securite:
+    name: Secrets et dépendances
+    needs: statique
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install pip-audit && pip-audit --require-hashes -r backend/requirements.lock
+      - working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+
+  images:
+    name: Construction et analyse des images
+    needs: [integration, bout-en-bout, securite]
+    runs-on: ubuntu-24.04
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          docker build -t scoring-api:${{ github.sha }} backend
+          docker build -t scoring-web:${{ github.sha }} frontend
+      - name: Trivy (bloque sur une faille haute ou critique)
+        uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: image
+          image-ref: scoring-api:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          scan-type: image
+          image-ref: scoring-web:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Publication (étiquettes de version uniquement)
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          registre=ghcr.io/${{ github.repository_owner }}
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          for nom in api web; do
+            docker tag scoring-$nom:${{ github.sha }} $registre/scoring-$nom:$version
+            docker push $registre/scoring-$nom:$version
+          done
+
+  deploiement:
+    name: Déploiement
+    needs: images
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    # Approbation manuelle : règle de protection de l'environnement « production ».
+    environment: production
+    steps:
+      - name: Déployer par SSH puis contrôler /api/v1/sante
+        env:
+          CLE: ${{ secrets.DEPLOIEMENT_CLE_SSH }}
+          HOTE: ${{ secrets.DEPLOIEMENT_HOTE }}
+        run: |
+          install -m 600 /dev/null cle && printf '%s\n' "$CLE" > cle
+          ssh -i cle -o StrictHostKeyChecking=accept-new "deploiement@$HOTE" \
+            "cd /srv/scoring && git pull --ff-only && infra/deployer.sh ${GITHUB_REF_NAME#v}"

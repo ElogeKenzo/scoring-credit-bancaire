@@ -14,9 +14,13 @@
 |---|---|---|---|
 | E-01 | Docker absent du poste | `docker compose up`, la construction des images, Trivy et OWASP ZAP ne peuvent pas être exécutés ici | Docker Desktop |
 | E-02 | Ni dépôt distant ni outil `gh` | Pipeline GitHub Actions écrit mais jamais exécuté ; pas de *pull request* ni de protection de `main` ; fusions locales `--no-ff` | Dépôt GitHub privé |
-| E-03 | Node.js 20 sur le poste, 22 LTS attendu | Vérifications locales sous Node 20, CI et images en Node 22 | Node.js 22 |
+| E-03 | Node.js 20 sur le poste, 22 LTS attendu | **Résolu** : Node 22 installé à part (paquet npm), toutes les vérifications locales sous Node 22 | Rien |
 | E-04 | Python 3.12 absent | Installé par `uv`, sans toucher au Python du système | Rien |
 | E-05 | PostgreSQL absent | Suite jouée sur des binaires PostgreSQL 17 portables, pas sur le conteneur de service | Docker pour l'équivalent exact |
+
+| E-06 | Aucun client PostgreSQL 17 (`pg_dump`, `pg_restore`, `psql`) n'est utilisable ici : celui disponible est en version 16 et refuse un serveur 17 ; l'extraction d'une version plus récente a été refusée par l'environnement d'exécution | CR-15 (sauvegarde, restauration, RTO) **non démontré** ; scripts écrits et vérifiés syntaxiquement seulement | Docker (image `postgres:17-alpine`) ou un client PostgreSQL 17, puis `infra/sauvegarde/sauvegarder.sh` et `restaurer.sh` |
+| E-07 | SonarQube, gitleaks, OWASP ZAP, Trivy et Caddy absents | Dette technique, duplication, secrets dans l'historique, audit dynamique et analyse des images **non mesurés** ; ils tournent dans la CI (sauf SonarQube et ZAP, à brancher sur le serveur de recette) | Dépôt GitHub et Docker |
+| E-08 | Mesure de charge sur un poste de 4 cœurs, pas sur le serveur cible (2 vCPU, 4 Go) | p95 à reconfirmer en recette ; marge la plus faible : tableau de bord 380 ms pour 500 ms | Serveur de recette |
 
 ## Point connu
 

@@ -1,0 +1,87 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+
+import { PageHeader } from "@/components/page-header";
+import { Empty, ErrorMessage, Loading } from "@/components/ui/feedback";
+import { Table, type Column } from "@/components/ui/table";
+import { DecisionChart, type ChartRow } from "@/features/decision-chart";
+import { api } from "@/lib/api";
+import { formatDuree, formatNombre, formatXaf } from "@/lib/format";
+import { DECISIONS_AUTO, STATUTS } from "@/lib/libelles";
+import type { TableauDeBord } from "@/lib/types";
+
+const columns = (first: string): Column<ChartRow>[] => [
+  { header: first, cell: (r) => r.libelle },
+  { header: "Demandes", cell: (r) => formatNombre(r.nombre), numeric: true },
+  { header: "Montant", cell: (r) => formatXaf(r.montant), numeric: true },
+];
+
+/** Ordre métier fixe ; une catégorie sans demande vaut zéro. */
+function complete(labels: Record<string, string>, rows: TableauDeBord["par_statut"]): ChartRow[] {
+  return Object.entries(labels).map(([code, libelle]) => {
+    const row = rows.find((r) => r.libelle === code);
+    return { libelle, nombre: row?.nombre ?? 0, montant: row?.montant ?? 0 };
+  });
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="p-5">
+      <dt className="text-muted text-sm">{label}</dt>
+      <dd className="text-2xl font-bold">{value}</dd>
+    </div>
+  );
+}
+
+export default function TableauDeBordPage() {
+  const { data, error } = useQuery({
+    queryKey: ["demandes", "tableau-de-bord"],
+    queryFn: () => api<TableauDeBord>("/tableau-de-bord"),
+  });
+  const decisions = complete(DECISIONS_AUTO, data?.par_decision ?? []);
+  const statuts = complete(STATUTS, data?.par_statut ?? []).filter((r) => r.nombre > 0);
+  const delai = data?.delai_moyen_secondes;
+
+  return (
+    <>
+      <PageHeader title="Tableau de bord" />
+      <ErrorMessage error={error} />
+      {!data && !error && <Loading />}
+      {data?.total_demandes === 0 && <Empty>Aucune demande dans le portefeuille.</Empty>}
+      {!!data?.total_demandes && (
+        <div className="grid gap-6">
+          <dl className="bg-surface border-line divide-line grid divide-y rounded-lg border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <Figure label="Demandes" value={formatNombre(data.total_demandes)} />
+            <Figure label="Montant demandé" value={formatXaf(data.montant_total)} />
+            <Figure
+              label="Délai moyen de traitement"
+              value={typeof delai === "number" ? formatDuree(delai) : "Aucun dossier clos"}
+            />
+          </dl>
+          <section className="bg-surface border-line min-w-0 rounded-lg border p-6">
+            <h2 className="mb-4 text-lg font-bold">Décisions automatiques</h2>
+            <div className="grid items-center gap-6 *:min-w-0 lg:grid-cols-2">
+              <DecisionChart rows={decisions} />
+              <Table
+                caption="Demandes par décision automatique"
+                columns={columns("Décision")}
+                rows={decisions}
+                rowKey={(r) => r.libelle}
+              />
+            </div>
+          </section>
+          <section className="min-w-0">
+            <h2 className="mb-3 text-lg font-bold">Demandes par statut</h2>
+            <Table
+              caption="Demandes par statut"
+              columns={columns("Statut")}
+              rows={statuts}
+              rowKey={(r) => r.libelle}
+            />
+          </section>
+        </div>
+      )}
+    </>
+  );
+}

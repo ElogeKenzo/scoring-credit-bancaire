@@ -1,0 +1,69 @@
+[project]
+name = "scoring-credit-api"
+version = "1.0.0rc1"
+description = "API de scoring de crédit bancaire"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "alembic>=1.14",
+    "argon2-cffi>=23.1",
+    "defusedxml>=0.7.1",
+    "fastapi>=0.115",
+    "prometheus-client>=0.21",
+    "psycopg[binary]>=3.2",
+    "pydantic[email]>=2.10",
+    "pydantic-settings>=2.7",
+    "pyjwt>=2.10",
+    "sqlalchemy>=2.0.36,<2.1",
+    "uvicorn>=0.34",
+]
+
+[project.optional-dependencies]
+dev = [
+    "bandit>=1.8",
+    "httpx>=0.28",
+    "locust>=2.32",
+    "mypy>=1.14",
+    "pip-audit>=2.7",
+    "pre-commit>=4",
+    "pytest>=8.3",
+    "pytest-cov>=6",
+    "pyyaml>=6",
+    "ruff>=0.9",
+    "schemathesis>=4",
+    "types-defusedxml",
+    "types-pyyaml",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "S", "C4", "SIM", "PT", "RUF", "DTZ"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S311", "S608"]
+"perf/**" = ["S105", "S311"]
+
+[tool.mypy]
+strict = true
+packages = ["app"]
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+concurrency = ["thread", "greenlet"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+exclude_also = ["if __name__ == .__main__.:"]
