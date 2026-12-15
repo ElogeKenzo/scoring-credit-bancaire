@@ -129,14 +129,14 @@ jobs:
           docker build -t scoring-api:${{ github.sha }} backend
           docker build -t scoring-web:${{ github.sha }} frontend
       - name: Trivy (bloque sur une faille haute ou critique)
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: scoring-api:${{ github.sha }}
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
-      - uses: aquasecurity/trivy-action@0.33.1
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: image
           image-ref: scoring-web:${{ github.sha }}
