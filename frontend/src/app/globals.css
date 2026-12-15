@@ -1,0 +1,92 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Thème clair par défaut. « primary » remplit les boutons, « accent » colore liens et repères. */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Newsreader Variable", Georgia, serif;
+  --color-page: #fbfaf7;
+  --color-surface: #ffffff;
+  --color-input: #ffffff;
+  --color-ink: #141414;
+  --color-muted: #66645f;
+  --color-line: #e6e3dc;
+  --color-field: #8a877f;
+  --color-primary: #141414;
+  --color-primary-dark: #3a3936;
+  --color-on-primary: #ffffff;
+  --color-accent: #5b3fc4;
+  --color-tint: #f1efea;
+  --color-good: #17663a;
+  --color-good-tint: #e6f3eb;
+  --color-warn: #7d4a00;
+  --color-warn-tint: #fdf1dc;
+  --color-bad: #a3211c;
+  --color-bad-tint: #fbeae9;
+  --shadow-float: 0 22px 40px -22px rgb(40 35 25 / 0.28);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    scroll-behavior: smooth;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-page: #141311;
+    --color-surface: #1e1d1a;
+    --color-input: #171613;
+    --color-ink: #f5f3ee;
+    --color-muted: #b5b2a9;
+    --color-line: #35332e;
+    --color-field: #858279;
+    --color-primary: #f5f3ee;
+    --color-primary-dark: #d8d5cc;
+    --color-on-primary: #141414;
+    --color-accent: #b9a6ff;
+    --color-tint: #2a2824;
+    --color-good: #6fd39a;
+    --color-good-tint: #16301f;
+    --color-warn: #f3bf5f;
+    --color-warn-tint: #35280f;
+    --color-bad: #ff9a93;
+    --color-bad-tint: #3d1a18;
+    --shadow-float: 0 22px 40px -22px rgb(0 0 0 / 0.8);
+  }
+  body {
+    @apply bg-page text-ink text-base leading-normal;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-medium tracking-tight text-balance;
+  }
+  [id] {
+    @apply scroll-mt-24;
+  }
+  :focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@utility card {
+  @apply bg-surface border-line rounded-3xl border;
+}

@@ -1,9 +1,9 @@
 {
-  "statut": "EN_COURS",
-  "etape_courante": 1,
-  "tache_courante": "Socle du projet",
-  "iteration": 1,
+  "statut": "EN_ATTENTE_UTILISATEUR",
+  "etape_courante": 11,
+  "tache_courante": "Arrêt prévu : déploiement réel, dépôt distant, CI, Docker, SUS",
+  "iteration": 2,
   "iterations_sans_progres": 0,
-  "derniere_action": "Étape 0 close",
-  "date": "2026-12-14"
+  "derniere_action": "CR-15 démontré en local ; version candidate 1.0.0-rc.2",
+  "date": "2026-12-15"
 }

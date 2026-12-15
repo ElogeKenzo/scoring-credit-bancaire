@@ -1,0 +1,144 @@
+# Recette et production : docker compose -f infra/docker-compose.prod.yml --env-file infra/.env up -d
+# Seul Caddy est exposé ; base, API et supervision restent sur des réseaux internes.
+name: scoring
+x-journaux: &journaux
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    <<: *journaux
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      DOMAINE: ${DOMAINE:?}
+      GRAFANA_DOMAINE: ${GRAFANA_DOMAINE:?}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-donnees:/data
+    networks: [public, supervision]
+    depends_on: [api, web]
+
+  api:
+    image: ${REGISTRE:-ghcr.io/scoring}/scoring-api:${VERSION:?}
+    <<: *journaux
+    restart: unless-stopped
+    environment:
+      SCORING_ENVIRONMENT: ${ENVIRONNEMENT:-production}
+      SCORING_DATABASE_URL: postgresql+psycopg://scoring:${POSTGRES_PASSWORD:?}@db:5432/scoring
+      SCORING_SECRET_KEY: ${SCORING_SECRET_KEY:?}
+      SCORING_FRONTEND_ORIGIN: https://${DOMAINE}
+      SCORING_SMTP_HOST: ${SMTP_HOST:-}
+      SCORING_SMTP_PORT: ${SMTP_PORT:-587}
+      SCORING_SMTP_USER: ${SMTP_USER:-}
+      SCORING_SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SCORING_SMTP_SENDER: ${SMTP_EXPEDITEUR:-ne-pas-repondre@example.com}
+    networks: [public, base, supervision]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    image: ${REGISTRE:-ghcr.io/scoring}/scoring-web:${VERSION:?}
+    <<: *journaux
+    restart: unless-stopped
+    networks: [public]
+
+  db:
+    image: postgres:17-alpine
+    <<: *journaux
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: scoring
+      POSTGRES_USER: scoring
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    volumes: [base-donnees:/var/lib/postgresql/data]
+    networks: [base]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scoring -d scoring"]
+      interval: 10s
+      retries: 6
+
+  sauvegarde:
+    build: ./sauvegarde
+    <<: *journaux
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: scoring
+      PGDATABASE: scoring
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      SAUVEGARDE_PHRASE: ${SAUVEGARDE_PHRASE:?}
+      RETENTION_JOURS: "30"
+    volumes:
+      - ${SAUVEGARDE_DOSSIER:-./sauvegardes}:/sauvegardes
+      - ${COPIE_EXTERNE_DOSSIER:?montage de la copie externe}:/copie-externe
+      - metriques-sauvegarde:/metriques
+    networks: [base]
+    depends_on: [db]
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    <<: *journaux
+    restart: unless-stopped
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--storage.tsdb.retention.time=30d"]
+    volumes:
+      - ./supervision/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./supervision/alertes.yml:/etc/prometheus/alertes.yml:ro
+      - prometheus-donnees:/prometheus
+    networks: [supervision]
+
+  alertmanager:
+    image: prom/alertmanager:v0.28.1
+    <<: *journaux
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "/etc/alertmanager/demarrer.sh"]
+    environment:
+      ALERTE_DESTINATAIRE: ${ALERTE_DESTINATAIRE:?}
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_EXPEDITEUR: ${SMTP_EXPEDITEUR:?}
+    volumes: [./supervision/alertmanager:/etc/alertmanager:ro]
+    networks: [supervision]
+
+  noeud:
+    image: prom/node-exporter:v1.9.1
+    <<: *journaux
+    restart: unless-stopped
+    command:
+      - --path.rootfs=/hote
+      - --collector.textfile.directory=/metriques
+    volumes:
+      - /:/hote:ro,rslave
+      - metriques-sauvegarde:/metriques:ro
+    networks: [supervision]
+
+  grafana:
+    image: grafana/grafana:12.1.0
+    <<: *journaux
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_MOT_DE_PASSE:?}
+      GF_SERVER_ROOT_URL: https://${GRAFANA_DOMAINE}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./supervision/grafana/sources:/etc/grafana/provisioning/datasources:ro
+      - ./supervision/grafana/tableaux:/etc/grafana/provisioning/dashboards:ro
+      - grafana-donnees:/var/lib/grafana
+    networks: [supervision]
+
+networks:
+  public:
+  base: { internal: true }
+  supervision:
+
+volumes:
+  caddy-donnees:
+  base-donnees:
+  prometheus-donnees:
+  grafana-donnees:
+  metriques-sauvegarde:

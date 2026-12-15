@@ -1,0 +1,43 @@
+# CR-15 : sauvegarde puis restauration sur une base vierge (15/12/2026, poste de développement)
+
+Serveur      : PostgreSQL 17.12 (portable, 127.0.0.1)
+Client       : pg_dump / pg_restore / psql 18.6 (extraits du paquet pixeltable-pgserver 0.7.2)
+Source       : base de charge « perf » : 5 agences, 60 comptes, 20 000 clients, 40 984 demandes
+Scripts      : infra/sauvegarde/sauvegarder.sh, infra/sauvegarde/restaurer.sh (version de fix/restauration)
+
+## Sauvegarde
+sauvegarder.sh -> code 0 en 3 s ; fichier de 2,7 Mo ; paquet GnuPG « cipher 9 (AES-256), hash 10 (SHA-512) »
+copie externe écrite puis contrôlée par sha256sum ; métrique sauvegarde_derniere_reussite_horodatage écrite
+
+## Cas de refus
+mauvaise phrase       -> « decryption failed: Bad session key », code 1, base cible toujours vide (0 table)
+base non vierge       -> « Refus : la base restauree n'est pas vierge (10 tables). », code 1
+fichier altéré (1 o)  -> « WARNING: 1 computed checksum did NOT match », code 1
+
+## Restauration (depuis la copie externe, base vierge « restauree »)
+code 0 en 3 872 ms ; comptages affichés : audit 4 048, clients 20 000, demandes 40 984, évaluations 40 984
+alembic current : 0003 (head)
+
+Empreintes SHA-256 par table (fonction fingerprint de migration_donnees), source contre restaurée :
+agence 5, parametre_scoring 1, client 20 000, utilisateur 60, demande_credit 40 984, journal_audit 4 048,
+decision_manuelle 1 974, evaluation 40 984, historique_statut 45 910 : toutes identiques.
+
+Immutabilité après restauration : UPDATE evaluation, DELETE journal_audit, TRUNCATE evaluation refusés par la base.
+
+## Application sur la base restaurée
+GET /api/v1/sante -> {"statut": "ok", "base_de_donnees": "ok"}
+connexion d'un conseiller -> 200 ; 7 925 demandes visibles dans son agence ; fiche 200 ; historique 1 évaluation
+simulation de D001 -> score 82, mensualité 91 829, taux d'effort 33, ACCEPTEE (Annexe E)
+Après ce contrôle, journal_audit de la base restaurée compte 2 lignes LOGIN_OK de plus (ids 4049, 4050) :
+écritures du contrôle lui-même ; les séquences d'identité reprennent correctement.
+
+## Anomalie trouvée et corrigée
+Première tentative : pg_restore lisant le flux déchiffré par un tube -> « unsupported version (114.101) in file header ».
+Le fichier déchiffré était pourtant identique en taille et en en-tête à un export direct. Correction : déchiffrement
+dans un dossier temporaire privé (umask 077, supprimé à la sortie), contrôle de l'archive (pg_restore --list),
+puis restauration depuis le fichier.
+
+## RTO
+Restauration des données : 4 s pour le volume de la première année. Le RTO de 4 h est dominé par la procédure
+(qualification, serveur, contrôles), estimée à moins de 2 h dans docs/guides/exploitation.md, section 4.3.
+Non mesuré sur le serveur cible.
