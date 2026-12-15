@@ -13,7 +13,7 @@
 | N° | Constat | Conséquence | Ce qu'il faut |
 |---|---|---|---|
 | E-01 | Docker absent du poste | `docker compose up`, la construction des images, Trivy et OWASP ZAP ne peuvent pas être exécutés ici | Docker Desktop |
-| E-02 | Ni dépôt distant ni outil `gh` | Pipeline GitHub Actions écrit mais jamais exécuté ; pas de *pull request* ni de protection de `main` ; fusions locales `--no-ff` | Dépôt GitHub privé |
+| E-02 | **En partie résolu le 15/12/2026** : dépôt privé GitHub `ElogeKenzo/scoring-credit-bancaire` créé par l'utilisateur, branches et étiquettes poussées. Restent sans `gh` : *pull requests*, protection de `main`, environnement `production` (réglages GitHub à faire par l'utilisateur). Constat initial : ni dépôt distant ni outil `gh` | Pipeline GitHub Actions écrit mais jamais exécuté ; pas de *pull request* ni de protection de `main` ; fusions locales `--no-ff` | Dépôt GitHub privé |
 | E-03 | Node.js 20 sur le poste, 22 LTS attendu | **Résolu** : Node 22 installé à part (paquet npm), toutes les vérifications locales sous Node 22 | Rien |
 | E-04 | Python 3.12 absent | Installé par `uv`, sans toucher au Python du système | Rien |
 | E-05 | PostgreSQL absent | Suite jouée sur des binaires PostgreSQL 17 portables, pas sur le conteneur de service | Docker pour l'équivalent exact |

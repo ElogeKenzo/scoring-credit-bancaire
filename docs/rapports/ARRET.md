@@ -9,7 +9,7 @@ Tout ce qui peut être fait et vérifié sur le poste de développement l'est. L
 | Point | Motif d'arrêt | Ce qu'il faut de vous |
 |---|---|---|
 | Déploiement en recette puis en production (étapes 4 et 11) | Action sur un serveur réel ; secrets | Un serveur Ubuntu 24.04 (2 vCPU, 4 Go), deux noms DNS, un SMTP, puis `infra/.env` rempli par vous |
-| Pipeline CI, *pull requests*, protection de `main` (E-02) | Accès manquant | Un dépôt GitHub privé `scoring-credit-bancaire` et l'autorisation de pousser |
+| Protection de `main`, environnement `production`, résultat de la CI (E-02) | Réglages du dépôt GitHub, que l'agent ne voit pas sans `gh` | Activer la protection de `main` et créer l'environnement `production` avec approbation ; me transmettre l'état de la première exécution de la CI |
 | Docker, Trivy, ZAP, gitleaks (E-01, E-07) | Outil absent | Docker Desktop, ou l'exécution de la CI |
 | SUS (NF-07) | 5 testeurs humains | Organiser la séance avec `docs/recette/questionnaire-SUS.md` |
 | Recette officielle | Signature de l'encadrant | `docs/recette/pv-recette.md` |
