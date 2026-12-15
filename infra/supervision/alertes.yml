@@ -1,0 +1,58 @@
+# Alertes de la section 3.12. Chaque règle porte un résumé et la conduite à tenir.
+groups:
+  - name: scoring
+    rules:
+      - alert: ApiIndisponible
+        expr: up{job="api"} == 0
+        for: 2m
+        labels: { severite: critique }
+        annotations:
+          resume: "L'API ne répond plus depuis 2 minutes."
+          action: "Guide d'exploitation, section Incidents : docker compose ps, journaux de l'API."
+      - alert: TauxErreurs5xxEleve
+        expr: >
+          sum(rate(http_requests_total{status=~"5.."}[5m]))
+          / clamp_min(sum(rate(http_requests_total[5m])), 1e-9) > 0.05
+        for: 5m
+        labels: { severite: haute }
+        annotations:
+          resume: "Plus de 5 % de réponses 5xx sur 5 minutes."
+          action: "Rechercher l'identifiant de corrélation des erreurs dans les journaux de l'API."
+      - alert: LatenceElevee
+        expr: >
+          histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
+          > 0.5
+        for: 10m
+        labels: { severite: moyenne }
+        annotations:
+          resume: "Le p95 de l'API dépasse 500 ms (NF-01)."
+          action: "Vérifier CPU, mémoire et base ; voir le tableau Grafana."
+      - alert: EspaceDisqueFaible
+        expr: >
+          node_filesystem_avail_bytes{mountpoint="/",fstype!~"tmpfs|overlay"}
+          / node_filesystem_size_bytes{mountpoint="/",fstype!~"tmpfs|overlay"} < 0.15
+        for: 10m
+        labels: { severite: haute }
+        annotations:
+          resume: "Moins de 15 % d'espace disque libre."
+          action: "Purger les anciennes images Docker ; vérifier la rétention des sauvegardes."
+      - alert: SauvegardeEnRetard
+        expr: time() - sauvegarde_derniere_reussite_horodatage > 26 * 3600 or absent(sauvegarde_derniere_reussite_horodatage)
+        for: 15m
+        labels: { severite: critique }
+        annotations:
+          resume: "Aucune sauvegarde réussie depuis plus de 26 heures (RPO 24 h)."
+          action: "Lire les journaux du service sauvegarde, puis lancer une sauvegarde manuelle."
+      - alert: RafaleEchecsConnexion
+        expr: increase(scoring_login_failures_total[5m]) > 30
+        labels: { severite: haute }
+        annotations:
+          resume: "Plus de 30 échecs de connexion en 5 minutes : tentative de force brute possible."
+          action: "Consulter le journal d'audit (LOGIN_KO, COMPTE_VERROUILLE) et l'IP hachée."
+      - alert: MemoireSaturee
+        expr: node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes < 0.10
+        for: 10m
+        labels: { severite: moyenne }
+        annotations:
+          resume: "Moins de 10 % de mémoire disponible."
+          action: "Voir le dimensionnement (3.14) : passer à 4 vCPU et 8 Go si nécessaire."

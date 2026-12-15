@@ -1,0 +1,18 @@
+# Développement : docker compose -f infra/docker-compose.yml up --build (SQLite, http://localhost:3000)
+name: scoring-dev
+services:
+  api:
+    build: ../backend
+    environment:
+      SCORING_ENVIRONMENT: development
+      SCORING_DATABASE_URL: sqlite:////donnees/scoring.db
+      SCORING_SECRET_KEY: ${SCORING_SECRET_KEY:?définissez SCORING_SECRET_KEY dans infra/.env}
+      SCORING_FRONTEND_ORIGIN: http://localhost:3000
+    volumes: [donnees:/donnees]
+    ports: ["127.0.0.1:8000:8000"]
+  web:
+    build: ../frontend
+    depends_on: [api]
+    ports: ["127.0.0.1:3000:3000"]
+volumes:
+  donnees:

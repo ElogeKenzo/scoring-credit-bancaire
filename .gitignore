@@ -16,6 +16,7 @@ __pycache__/
 *.sqlite3
 .env
 .env.*
+!infra/.env.example
 !.env.example
 *.tsbuildinfo
 next-env.d.ts
