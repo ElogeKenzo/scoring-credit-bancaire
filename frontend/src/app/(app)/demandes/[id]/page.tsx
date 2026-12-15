@@ -30,7 +30,7 @@ const COLUMNS: Column<EvaluationHistorique>[] = [
 
 function Section({ title, id, children }: { title: string; id?: string; children: ReactNode }) {
   return (
-    <section id={id} className="bg-surface border-line min-w-0 rounded-lg border p-6">
+    <section id={id} className="card min-w-0 p-6">
       <h2 className="mb-4 text-lg font-bold">{title}</h2>
       {children}
     </section>
@@ -130,7 +130,7 @@ export default function DemandePage() {
         </div>
 
         {canDecide && isCreator && (
-          <p className="bg-warn-tint text-warn rounded-md px-4 py-3">
+          <p className="bg-warn-tint text-warn rounded-lg px-4 py-3">
             Vous avez créé cette demande : une autre personne doit rendre la décision.
           </p>
         )}

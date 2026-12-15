@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { Brand } from "@/components/brand";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { ErrorMessage, Loading } from "@/components/ui/feedback";
 import { NAVIGATION, ROLES } from "@/lib/libelles";
@@ -29,13 +31,13 @@ export default function AppLayout({ children }: { children: ReactNode }) {
     <>
       <a
         href="#contenu"
-        className="bg-surface sr-only z-30 px-4 py-2 focus:not-sr-only focus:absolute"
+        className="bg-surface sr-only z-40 px-4 py-2 focus:not-sr-only focus:absolute"
       >
         Aller au contenu
       </a>
-      <header className="bg-surface border-line border-b print:hidden">
+      <header className="bg-page/80 border-line z-10 border-b backdrop-blur-md md:sticky md:top-0 print:hidden">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 px-4">
-          <span className="py-3 font-bold">Scoring de crédit</span>
+          <Brand />
           <nav
             aria-label="Navigation principale"
             className="order-last w-full md:order-none md:w-auto"
@@ -49,8 +51,8 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                       href={href}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "hover:text-primary inline-block border-b-3 border-transparent py-3",
-                        current && "border-primary text-primary font-semibold",
+                        "text-muted hover:text-ink inline-block border-b-2 border-transparent py-3 font-medium transition-colors",
+                        current && "border-accent text-accent",
                       )}
                     >
                       {label}
@@ -68,6 +70,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                 {user.agence_nom && `, ${user.agence_nom}`}
               </span>
             </p>
+            <ThemeToggle />
             <Button
               variant="ghost"
               aria-label="Se déconnecter"

@@ -18,12 +18,7 @@ type Props<T> = {
 /** Le tableau défile seul sur petit écran ; il est atteignable au clavier. */
 export function Table<T>({ caption, columns, rows, rowKey }: Props<T>) {
   return (
-    <div
-      className="bg-surface border-line overflow-x-auto rounded-lg border"
-      role="region"
-      aria-label={caption}
-      tabIndex={0}
-    >
+    <div className="card overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
       <table className="w-full border-collapse text-sm">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -44,7 +39,10 @@ export function Table<T>({ caption, columns, rows, rowKey }: Props<T>) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={rowKey(row)} className="border-line border-b last:border-0">
+            <tr
+              key={rowKey(row)}
+              className="border-line hover:bg-tint/60 border-b transition-colors last:border-0"
+            >
               {columns.map((c) => (
                 <td
                   key={c.header}

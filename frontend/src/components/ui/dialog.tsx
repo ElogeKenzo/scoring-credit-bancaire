@@ -17,9 +17,9 @@ export function Dialog({ title, description, open, onOpenChange, children }: Pro
   return (
     <Radix.Root open={open} onOpenChange={onOpenChange}>
       <Radix.Portal>
-        <Radix.Overlay className="bg-ink/50 fixed inset-0 z-10" />
+        <Radix.Overlay className="bg-black/70 backdrop-blur-sm fixed inset-0 z-20" />
         <Radix.Content
-          className="bg-surface fixed top-1/2 left-1/2 z-20 max-h-[90dvh] w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg p-6 shadow-xl"
+          className="card fixed top-1/2 left-1/2 z-30 max-h-[90dvh] w-[min(36rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-6 shadow-xl"
           // Ouverte sans déclencheur Radix : le focus est rendu ici au bouton d'origine.
           onOpenAutoFocus={() => {
             opener.current = document.activeElement;
@@ -31,7 +31,7 @@ export function Dialog({ title, description, open, onOpenChange, children }: Pro
           {...(description ? {} : { "aria-describedby": undefined })}
         >
           <div className="mb-4 flex items-start justify-between gap-4">
-            <Radix.Title className="text-xl font-bold">{title}</Radix.Title>
+            <Radix.Title className="font-display text-xl font-bold">{title}</Radix.Title>
             <Radix.Close className="hover:bg-tint -m-2 rounded-md p-2" aria-label="Fermer">
               <X className="size-5" aria-hidden />
             </Radix.Close>

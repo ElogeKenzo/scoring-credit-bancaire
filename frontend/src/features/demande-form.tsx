@@ -63,11 +63,7 @@ export function DemandeForm({ demande }: { demande?: Demande }) {
   const busy = save.isPending || save.isSuccess;
 
   return (
-    <form
-      noValidate
-      className="bg-surface border-line grid max-w-2xl gap-4 rounded-lg border p-6"
-      onSubmit={send(true)}
-    >
+    <form noValidate className="card grid max-w-2xl gap-4 p-6" onSubmit={send(true)}>
       <ClientPicker
         value={client}
         error={errors.client_id?.message}

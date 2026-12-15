@@ -8,7 +8,7 @@ type Ton = readonly [LucideIcon, string];
 const bon: Ton = [CircleCheck, "bg-good-tint text-good"];
 const attente: Ton = [Clock, "bg-warn-tint text-warn"];
 const refus: Ton = [CircleX, "bg-bad-tint text-bad"];
-const neutre: Ton = [PencilLine, "bg-tint text-primary"];
+const neutre: Ton = [PencilLine, "bg-tint text-accent"];
 
 const TONS: Record<StatutDemande | DecisionAuto, Ton> = {
   BROUILLON: neutre,

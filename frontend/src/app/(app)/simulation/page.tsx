@@ -46,7 +46,7 @@ export default function SimulationPage() {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <form
           noValidate
-          className="bg-surface border-line grid gap-4 rounded-lg border p-6 sm:grid-cols-2"
+          className="card grid gap-4 p-6 sm:grid-cols-2"
           onSubmit={handleSubmit((values) => simulate.mutate(values))}
         >
           <Input
@@ -77,7 +77,7 @@ export default function SimulationPage() {
         </form>
         <div aria-live="polite">
           {simulate.data && (
-            <section className="bg-surface border-line rounded-lg border p-6">
+            <section className="card p-6">
               <h2 className="mb-4 text-lg font-bold">Résultat de la simulation</h2>
               <EvaluationResult evaluation={simulate.data} />
             </section>
