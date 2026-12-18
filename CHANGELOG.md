@@ -7,6 +7,7 @@ Format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVe
 ### Ajouté
 - Page d'accueil de présentation ; une personne déjà connectée va droit à son écran (décision D-19). Son animation peut être arrêtée.
 - Choix entre thème clair (par défaut) et thème sombre.
+- Fichier `netlify.toml` pour publier l'interface sur Netlify ; l'API et la base restent hébergées ailleurs (décision D-21).
 
 ### Modifié
 - Nouvelle apparence de tous les écrans, d'après le composant « Orbit Hero » (décision D-20). Aucune règle, aucun droit ni aucun appel à l'API ne change.

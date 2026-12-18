@@ -1,0 +1,9 @@
+# Netlify n'héberge que l'interface (dossier frontend). L'API Python et PostgreSQL
+# sont hébergées ailleurs ; leur adresse est donnée par la variable BACKEND_URL,
+# à définir dans les réglages du site Netlify (jamais ici). Décision D-21.
+[build]
+  base = "frontend"
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"

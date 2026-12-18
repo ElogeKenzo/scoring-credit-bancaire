@@ -119,6 +119,14 @@ Caddy obtient les certificats TLS automatiquement. Seul Caddy est exposé ; la b
 
 Même procédure avec `ENVIRONNEMENT=recette` et un domaine de recette. La recette se joue sur PostgreSQL avec le jeu de l'Annexe E (import IDM ci-dessus).
 
+### 2.6 Démonstration sur Netlify
+
+Pour une démonstration seulement (décision D-21) : la production reste celle des sections 2.1 à 2.5.
+
+Netlify n'héberge que l'interface. L'API et PostgreSQL vont chez un hébergeur Docker : dossier `backend`, `backend/Dockerfile`, port 8000, contrôle de santé `/api/v1/sante`. Renseignez-y les variables de la section 1.3, avec `SCORING_DATABASE_URL` en `postgresql+psycopg://…` (jamais SQLite : le disque de ces services est effacé au redémarrage) et `SCORING_FRONTEND_ORIGIN` égale à l'adresse du site Netlify. Créez ensuite l'agence et un administrateur avec les commandes de la section 1.4, avec un mot de passe neuf.
+
+Côté Netlify, `netlify.toml` (à la racine du dépôt) indique le dossier `frontend` et Node 22 ; laissez le « Publish directory » vide. Ajoutez la variable `BACKEND_URL` avec l'adresse HTTPS de l'API, sans `/` final, puis **Clear cache and deploy site** : cette adresse est fixée à la construction. Écart connu : E-09.
+
 ## 3. Désinstallation
 
 `docker compose -f infra/docker-compose.prod.yml --env-file infra/.env down` arrête les services et garde les volumes ; ajouter `-v` les supprime **définitivement** (faire d'abord une sauvegarde).
